@@ -11,8 +11,12 @@ import {
   ArrowRight,
   Search,
   Gavel,
+  ShieldCheck,
+  QrCode,
+  ScanEye,
+  Radio,
 } from "lucide-react";
-import { ActiveSession, agrobidApi } from "@/lib/api";
+import { ActiveSession, agrobidApi, CropReferencePrice } from "@/lib/api";
 import {
   formatCountdown,
   formatNumber,
@@ -22,10 +26,13 @@ import {
   resolveImageUrl,
 } from "@/lib/format";
 import { useAuth } from "@/lib/auth-context";
+import { MarketTickerBar } from "@/components/MarketTickerBar";
+import { AgriNewsAndBulletins } from "@/components/AgriNewsAndBulletins";
 
 export default function MarketplaceHomePage() {
   const { user } = useAuth();
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
+  const [referencePrices, setReferencePrices] = useState<CropReferencePrice[]>([]);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState("Tất cả");
   const [searchKeyword, setSearchKeyword] = useState("");
@@ -33,20 +40,28 @@ export default function MarketplaceHomePage() {
     "ENDING_SOON"
   );
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [mounted, setMounted] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const active = await agrobidApi.getActiveSessions();
-      setSessions(active);
-    } catch {
-      // Backend unreachable
+      const [activeRes, refRes] = await Promise.allSettled([
+        agrobidApi.getActiveSessions(),
+        agrobidApi.getReferencePrices(),
+      ]);
+      if (activeRes.status === "fulfilled") {
+        setSessions(activeRes.value);
+      }
+      if (refRes.status === "fulfilled") {
+        setReferencePrices(refRes.value);
+      }
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
+    setMounted(true);
     loadData();
     const timer = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(timer);
@@ -72,65 +87,149 @@ export default function MarketplaceHomePage() {
       return parseUtcMs(a.endTimeUtc) - parseUtcMs(b.endTimeUtc);
     });
 
-  return (
-    <div className="space-y-8 pb-24">
-      {/* Banner tổng quan Chợ đấu giá */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#143D28] to-[#1F6A43] text-white p-7 md:p-9 shadow-xs">
-        <div className="max-w-3xl space-y-3.5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200">
-            Sàn Giao Dịch Nông Sản Hợp Tác Xã Đồng Bằng Sông Cửu Long
-          </p>
-          <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-tight">
-            Đấu giá nông sản tươi tại vườn minh bạch theo thời gian thực
-          </h1>
-          <p className="text-sm text-emerald-100/90 leading-relaxed max-w-2xl">
-            Kết nối trực tiếp Nhà vườn, Thương lái và Đơn vị vận chuyển xe lạnh.
-            Mọi lô hàng đều có hồ sơ kiểm định chất lượng ngoại quan và cơ chế
-            tạm giữ cọc 10% bảo đảm quyền lợi hai phía.
-          </p>
+  // Thống kê thực từ SQL Server (tuyệt đối không dùng số liệu giả lập)
+  const totalWeightKg = sessions.reduce(
+    (sum, s) => sum + (s.estimatedWeightKg || 0),
+    0
+  );
+  const totalBids = sessions.reduce((sum, s) => sum + (s.bidCount || 0), 0);
+  const highestCurrentBid = sessions.reduce(
+    (max, s) => Math.max(max, s.currentHighestBid || 0),
+    0
+  );
+  const formattedClock = mounted
+    ? new Intl.DateTimeFormat("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      }).format(new Date(nowMs))
+    : "Đang đồng bộ giờ sàn...";
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            {!user ? (
-              <>
-                <Link
-                  href="/register"
-                  className="px-5 py-2.5 rounded-xl bg-white text-[#143D28] hover:bg-emerald-50 text-xs font-bold transition"
-                >
-                  Đăng ký tham gia giao dịch
-                </Link>
+  return (
+    <div className="space-y-7 pb-12">
+      {/* Banner tổng quan Chợ đấu giá + Bảng điều hành phiên trực tiếp (eNAM / FloraHolland style) */}
+      <section className="rounded-2xl bg-gradient-to-br from-[#143D28] to-[#1F6A43] text-white p-6 md:p-8 shadow-xs">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-7 space-y-3.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200">
+              Sàn Giao Dịch Nông Sản Hợp Tác Xã Đồng Bằng Sông Cửu Long
+            </p>
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-tight">
+              Đấu giá nông sản tươi tại vườn minh bạch theo thời gian thực
+            </h1>
+            <p className="text-sm text-emerald-100/90 leading-relaxed max-w-2xl">
+              Kết nối trực tiếp Nhà vườn, Thương lái và Đơn vị vận chuyển xe lạnh.
+              Mọi lô hàng đều có hồ sơ kiểm định chất lượng ngoại quan và cơ chế
+              tạm giữ cọc 10% bảo đảm quyền lợi hai phía.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1.5">
+              {!user ? (
+                <>
+                  <Link
+                    href="/register"
+                    className="px-5 py-2.5 rounded-xl bg-white text-[#143D28] hover:bg-emerald-50 text-xs font-bold transition"
+                  >
+                    Đăng ký tham gia giao dịch
+                  </Link>
+                  <Link
+                    href="/prices"
+                    className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-bold transition"
+                  >
+                    Xem bảng giá tham khảo HTX
+                  </Link>
+                </>
+              ) : user.role === "Buyer" ? (
+                <>
+                  <Link
+                    href="/buyer/my-bids"
+                    className="px-5 py-2.5 rounded-xl bg-white text-[#143D28] hover:bg-emerald-50 text-xs font-bold transition"
+                  >
+                    Xem các phiên tôi đang tham gia
+                  </Link>
+                  <Link
+                    href="/buyer/wallet"
+                    className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-bold transition"
+                  >
+                    Quản lý Ví tạm giữ
+                  </Link>
+                </>
+              ) : (
                 <Link
                   href="/prices"
-                  className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-bold transition"
-                >
-                  Xem bảng giá tham khảo HTX
-                </Link>
-              </>
-            ) : user.role === "Buyer" ? (
-              <>
-                <Link
-                  href="/buyer/my-bids"
                   className="px-5 py-2.5 rounded-xl bg-white text-[#143D28] hover:bg-emerald-50 text-xs font-bold transition"
                 >
-                  Xem các phiên tôi đang tham gia
+                  Tra cứu bảng giá tham khảo
                 </Link>
-                <Link
-                  href="/buyer/wallet"
-                  className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-bold transition"
-                >
-                  Quản lý Ví tạm giữ
-                </Link>
-              </>
-            ) : (
+              )}
+            </div>
+          </div>
+
+          {/* Bảng thông số phiên trực tuyến lấy 100% từ dữ liệu thật */}
+          <div className="lg:col-span-5 rounded-xl bg-[#0F2F1F]/70 border border-white/15 p-4 md:p-5 space-y-3.5 backdrop-blur-xs">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/15">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-200">
+                <Radio className="w-3.5 h-3.5 text-emerald-400" />
+                Trạng thái sàn trực tiếp
+              </span>
+              <span className="text-[11px] font-mono text-emerald-100/90 tabular-nums">
+                {formattedClock}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-lg bg-white/8 border border-white/10 p-3">
+                <span className="text-[10px] uppercase tracking-wider text-emerald-200/80 block">
+                  Phiên đang mở
+                </span>
+                <span className="text-xl font-black text-white tabular-nums">
+                  {sessions.length} phiên
+                </span>
+              </div>
+              <div className="rounded-lg bg-white/8 border border-white/10 p-3">
+                <span className="text-[10px] uppercase tracking-wider text-emerald-200/80 block">
+                  Sản lượng chào sàn
+                </span>
+                <span className="text-xl font-black text-white tabular-nums">
+                  {formatNumber(totalWeightKg)} kg
+                </span>
+              </div>
+              <div className="rounded-lg bg-white/8 border border-white/10 p-3">
+                <span className="text-[10px] uppercase tracking-wider text-emerald-200/80 block">
+                  Lượt trả giá phiên mở
+                </span>
+                <span className="text-lg font-black text-emerald-200 tabular-nums">
+                  {formatNumber(totalBids)} lượt
+                </span>
+              </div>
+              <div className="rounded-lg bg-white/8 border border-white/10 p-3">
+                <span className="text-[10px] uppercase tracking-wider text-emerald-200/80 block">
+                  Giá lô cao nhất
+                </span>
+                <span className="text-base font-black text-emerald-200 tabular-nums whitespace-nowrap">
+                  {highestCurrentBid > 0 ? formatVnd(highestCurrentBid) : "—"}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-100/80 pt-0.5">
+              <span>Bảo lãnh Escrow 10% • Soft-Close +30s</span>
               <Link
-                href="/prices"
-                className="px-5 py-2.5 rounded-xl bg-white text-[#143D28] hover:bg-emerald-50 text-xs font-bold transition"
+                href="/guide"
+                className="text-emerald-200 hover:text-white font-bold underline underline-offset-2"
               >
-                Tra cứu bảng giá tham khảo
+                Quy chuẩn phiên
               </Link>
-            )}
+            </div>
           </div>
         </div>
       </section>
+
+      {/* Dải nhịp thị trường nông sản chạy ngang (dữ liệu thật từ API sàn & HTX) */}
+      <MarketTickerBar sessions={sessions} referencePrices={referencePrices} />
 
       {/* Thanh tìm kiếm & lọc */}
       <section className="bg-white rounded-2xl border border-[#DCE3D7] p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -186,7 +285,7 @@ export default function MarketplaceHomePage() {
 
       {/* Danh sách phiên đấu giá */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-[#143D28]">
             Lô nông sản đang mở phiên ({filtered.length})
           </h2>
@@ -282,15 +381,15 @@ export default function MarketplaceHomePage() {
                         <span className="text-[11px] text-stone-500 block">
                           Giá hiện tại
                         </span>
-                        <span className="text-lg font-black text-[#1F6A43]">
+                        <span className="text-lg font-black text-[#1F6A43] tabular-nums whitespace-nowrap">
                           {formatVnd(s.currentHighestBid)}
                         </span>
-                        <span className="block text-[11px] text-stone-500">
+                        <span className="block text-[11px] text-stone-500 tabular-nums">
                           ~{formatNumber(unitPrice)} đ/kg • {s.bidCount} lượt
                         </span>
                       </div>
                       <div className="text-right">
-                        <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-rose-700 bg-rose-50 px-2 py-1 rounded-md border border-rose-200">
+                        <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-rose-700 bg-rose-50 px-2 py-1 rounded-md border border-rose-200 tabular-nums">
                           <Clock className="w-3.5 h-3.5" />
                           {isSettled ? "00:00:00" : formatCountdown(remSec)}
                         </span>
@@ -314,6 +413,72 @@ export default function MarketplaceHomePage() {
             })}
           </div>
         )}
+      </section>
+
+      {/* Thông báo nông sản sàn & Tin tức trực tiếp từ báo chí chính thống */}
+      <AgriNewsAndBulletins
+        sessions={sessions}
+        referencePrices={referencePrices}
+      />
+
+      {/* Khối Quy chuẩn & Minh bạch Sàn (tham khảo chuẩn vận hành Toyosu Market / Royal FloraHolland / eNAM) */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-white rounded-2xl border border-[#DCE3D7] p-5 space-y-2.5">
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#1F6A43] flex items-center justify-center">
+            <ScanEye className="w-5 h-5" />
+          </div>
+          <h3 className="text-sm font-bold text-[#143D28]">
+            Kiểm định ngoại quan &amp; Hậu kiểm AI
+          </h3>
+          <p className="text-xs text-stone-600 leading-relaxed">
+            Mọi lô trái cây trước khi lên sàn đều đi qua phân tích thị giác máy tính
+            để chấm độ đồng đều, vết lỗi và được Quản trị viên duyệt mở phiên.
+          </p>
+          <Link
+            href="/guide"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#1F6A43] hover:text-[#143D28]"
+          >
+            Xem tiêu chuẩn phân hạng <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-[#DCE3D7] p-5 space-y-2.5">
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#1F6A43] flex items-center justify-center">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <h3 className="text-sm font-bold text-[#143D28]">
+            Khớp lệnh thời gian thực &amp; Ẩn danh
+          </h3>
+          <p className="text-xs text-stone-600 leading-relaxed">
+            Khách vãng lai xem giá nhảy trực tiếp qua SignalR; Thương lái tham gia
+            đặt giá được ẩn danh mã định danh và tự động hoàn cọc 10% khi bị vượt giá.
+          </p>
+          <Link
+            href="/prices"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#1F6A43] hover:text-[#143D28]"
+          >
+            Đối chiếu bảng giá HTX <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-[#DCE3D7] p-5 space-y-2.5">
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#1F6A43] flex items-center justify-center">
+            <QrCode className="w-5 h-5" />
+          </div>
+          <h3 className="text-sm font-bold text-[#143D28]">
+            Điều phối xe lạnh &amp; Tất toán QR 2 phía
+          </h3>
+          <p className="text-xs text-stone-600 leading-relaxed">
+            Sau khi chốt phiên, Nhà vườn phát hành mã QR bàn giao có thời hạn; đơn vị
+            vận chuyển kiểm hàng thực tế tại vườn và xác nhận mã để giải ngân.
+          </p>
+          <Link
+            href="/register"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#1F6A43] hover:text-[#143D28]"
+          >
+            Đăng ký tài khoản tham gia <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
       </section>
     </div>
   );

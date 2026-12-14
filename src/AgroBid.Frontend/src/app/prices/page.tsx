@@ -136,7 +136,11 @@ export default function ReferencePricesPublicPage() {
                       <img
                         src={resolveImageUrl(item.imageUrl, item.cropName)}
                         alt={item.cropName}
-                        className="w-12 h-10 rounded-lg object-cover border border-stone-200 shrink-0"
+                        className="w-12 h-10 rounded-lg object-cover border border-stone-200 shrink-0 bg-stone-100"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src =
+                            resolveImageUrl(null, item.cropName);
+                        }}
                       />
                       <strong className="text-[#143D28] font-bold">
                         {item.cropName}
@@ -150,7 +154,7 @@ export default function ReferencePricesPublicPage() {
                     {item.qualitySpec}
                   </td>
                   <td className="py-3.5 px-4">
-                    <span className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[#1F6A43] font-bold">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[#1F6A43] font-bold whitespace-nowrap tabular-nums">
                       {formatNumber(item.minPricePerKg)} –{" "}
                       {formatNumber(item.maxPricePerKg)} đ/kg
                     </span>

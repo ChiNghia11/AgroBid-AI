@@ -41,3 +41,26 @@ body {
 .price-flash {
   animation: priceFlash 0.8s ease-out;
 }
+
+@keyframes agroTicker {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.agro-ticker-track {
+  animation: agroTicker 38s linear infinite;
+}
+
+.agro-ticker-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agro-ticker-track {
+    animation: none;
+  }
+}
