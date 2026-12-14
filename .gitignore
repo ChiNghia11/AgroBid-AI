@@ -16,6 +16,7 @@
 bin/
 obj/
 .vs/
+.vscode/
 *.user
 *.suo
 *.cache
@@ -34,6 +35,8 @@ pnpm-debug.log*
 # 4. Python Virtual Environment, AI Model Weights & Generated Outputs
 .venv/
 venv/
+.pip-cache/
+.tmp/
 __pycache__/
 *.py[cod]
 .models/
