@@ -26,7 +26,20 @@ function LoginFormContent() {
       setSessionFromAuth(auth);
 
       const redirectParam = searchParams.get("redirect");
-      if (redirectParam && redirectParam.startsWith("/")) {
+      const canUseRedirect =
+        redirectParam &&
+        redirectParam.startsWith("/") &&
+        !redirectParam.startsWith("//") &&
+        ((redirectParam.startsWith("/admin") && auth.role === "Admin") ||
+          (redirectParam.startsWith("/farmer") && auth.role === "Farmer") ||
+          (redirectParam.startsWith("/logistics") && auth.role === "Logistics") ||
+          (redirectParam.startsWith("/buyer") && auth.role === "Buyer") ||
+          (!redirectParam.startsWith("/admin") &&
+            !redirectParam.startsWith("/farmer") &&
+            !redirectParam.startsWith("/logistics") &&
+            !redirectParam.startsWith("/buyer")));
+
+      if (canUseRedirect && redirectParam) {
         router.replace(redirectParam);
       } else {
         router.replace(getRoleHomePath(auth.role));
@@ -56,9 +69,18 @@ function LoginFormContent() {
           </p>
         </div>
 
-        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-[11px] leading-relaxed">
-          <strong>Môi trường thử nghiệm (Sandbox):</strong> Không dùng mật khẩu
-          thật của các dịch vụ cá nhân và không chuyển khoản tiền thật.
+        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-[11px] leading-relaxed space-y-1">
+          <div>
+            <strong>Môi trường thử nghiệm (Sandbox):</strong> Không dùng mật khẩu
+            thật của các dịch vụ cá nhân và không chuyển khoản tiền thật.
+          </div>
+          {process.env.NEXT_PUBLIC_PUBLIC_DEMO_MODE === "true" && (
+            <div className="pt-1 border-t border-amber-200/80 text-amber-900">
+              <strong>Bản trải nghiệm công khai:</strong> Bạn có thể tự đăng ký
+              tài khoản <em>Thương lái</em> hoặc <em>Nhà vườn</em> miễn phí để
+              chạy thử đầy đủ quy trình. Dữ liệu sàn tự làm mới lúc 00:00 mỗi ngày.
+            </div>
+          )}
         </div>
 
         {errorMsg && (

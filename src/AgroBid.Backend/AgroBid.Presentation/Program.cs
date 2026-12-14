@@ -11,6 +11,7 @@ using AgroBid.Presentation.Controllers;
 using AgroBid.Presentation.Security;
 using AgroBid.Presentation.Workers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
@@ -222,10 +223,19 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-// Thứ tự Middleware bắt buộc: CORS -> StaticFiles -> Authentication -> Authorization -> Endpoints
+// Thứ tự Middleware bắt buộc: ForwardedHeaders -> CORS -> StaticFiles -> Authentication -> Authorization -> Endpoints
+var forwardedOptions = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+forwardedOptions.KnownNetworks.Clear();
+forwardedOptions.KnownProxies.Clear();
+app.UseForwardedHeaders(forwardedOptions);
+
 app.UseCors("AllowFrontend");
 
-var cropImagesPath = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "..", "..", "docs", "AnhNongSan"));
+var cropImagesPath = Environment.GetEnvironmentVariable("AGROBID_CROP_IMAGES_PATH")
+    ?? Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "..", "..", "docs", "AnhNongSan"));
 if (Directory.Exists(cropImagesPath))
 {
     app.UseStaticFiles(new StaticFileOptions
@@ -237,7 +247,8 @@ if (Directory.Exists(cropImagesPath))
 
 // Phục vụ ảnh khung nhận diện Bounding Box của AI qua cùng cổng Backend (:5278/outputs)
 // giúp tránh lỗi CORS/IPv6 cross-port tới Python AI (:8000) trên trình duyệt
-var aiOutputsPath = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "..", "AgroBid.AiService", "outputs"));
+var aiOutputsPath = Environment.GetEnvironmentVariable("AGROBID_AI_OUTPUTS_PATH")
+    ?? Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "..", "AgroBid.AiService", "outputs"));
 if (Directory.Exists(aiOutputsPath))
 {
     app.UseStaticFiles(new StaticFileOptions
@@ -251,6 +262,12 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 
+app.MapGet("/health", () => Results.Ok(new
+{
+    status = "healthy",
+    environment = app.Environment.EnvironmentName,
+    utc = DateTime.UtcNow
+}));
 app.MapControllers();
 app.MapHub<BiddingHub>("/hubs/bidding");
 

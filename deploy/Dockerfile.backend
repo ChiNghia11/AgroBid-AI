@@ -1,0 +1,43 @@
+# ==============================================================================
+# AgroBid Backend (.NET 9 Clean Architecture + SignalR) - Multi-Stage Production
+# ==============================================================================
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+
+# Copy project files first for optimal layer caching
+COPY src/AgroBid.Backend/AgroBid.Domain/AgroBid.Domain.csproj src/AgroBid.Backend/AgroBid.Domain/
+COPY src/AgroBid.Backend/AgroBid.Application/AgroBid.Application.csproj src/AgroBid.Backend/AgroBid.Application/
+COPY src/AgroBid.Backend/AgroBid.Infrastructure/AgroBid.Infrastructure.csproj src/AgroBid.Backend/AgroBid.Infrastructure/
+COPY src/AgroBid.Backend/AgroBid.Presentation/AgroBid.Presentation.csproj src/AgroBid.Backend/AgroBid.Presentation/
+COPY src/AgroBid.Backend/Directory.Build.props src/AgroBid.Backend/
+
+RUN dotnet restore src/AgroBid.Backend/AgroBid.Presentation/AgroBid.Presentation.csproj
+
+# Copy source and publish Release
+COPY src/AgroBid.Backend/ src/AgroBid.Backend/
+RUN dotnet publish src/AgroBid.Backend/AgroBid.Presentation/AgroBid.Presentation.csproj \
+    -c Release \
+    -o /app/publish \
+    --no-restore \
+    -p:EnableProjectDataOnBuild=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /app/publish ./
+COPY docs/AnhNongSan ./crop-images/
+RUN mkdir -p /app/ai-outputs
+
+# Lean memory cap tuned for Azure B2s (4 GB RAM + Swap)
+ENV ASPNETCORE_URLS=http://+:5278 \
+    ASPNETCORE_ENVIRONMENT=Production \
+    DOTNET_GCHeapHardLimit=0x18000000 \
+    AGROBID_CROP_IMAGES_PATH=/app/crop-images \
+    AGROBID_AI_OUTPUTS_PATH=/app/ai-outputs
+
+EXPOSE 5278
+ENTRYPOINT ["dotnet", "AgroBid.Presentation.dll"]

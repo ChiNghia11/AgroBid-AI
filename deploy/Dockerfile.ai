@@ -1,0 +1,47 @@
+# ==============================================================================
+# AgroBid AI Microservice (FastAPI + YOLOv11n + OpenCLIP + OpenCV CPU-Only)
+# Tối ưu CPU-only wheel giúp giảm ~2.5 GB dung lượng & RAM cho Azure B2s
+# ==============================================================================
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libgl1 \
+        libglib2.0-0 \
+        libgomp1 \
+        curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Cài PyTorch CPU-only trước để tránh kéo hàng GB thư viện CUDA thừa trên VM không có GPU
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \
+    torch==2.5.1+cpu \
+    torchvision==0.20.1+cpu
+
+RUN pip install --no-cache-dir \
+    "fastapi>=0.115.0" \
+    "uvicorn>=0.32.0" \
+    "python-multipart>=0.0.12" \
+    "pydantic>=2.9.0" \
+    "pillow>=10.4.0" \
+    "numpy>=1.26.0,<2.3.0" \
+    "opencv-python-headless>=4.10.0" \
+    "ultralytics>=8.3.0" \
+    "open-clip-torch>=2.29.0"
+
+COPY src/AgroBid.AiService/main.py ./
+COPY src/AgroBid.AiService/vision_engine.py ./
+RUN mkdir -p /app/.models /app/outputs
+
+# Giới hạn số luồng OpenMP & glibc arena giúp giảm phân mảnh RAM trên container Linux
+ENV PYTHONUNBUFFERED=1 \
+    OMP_NUM_THREADS=2 \
+    MALLOC_ARENA_MAX=2 \
+    HF_HOME=/app/.models/huggingface \
+    TORCH_HOME=/app/.models/torch \
+    YOLO_CONFIG_DIR=/app/.models/ultralytics \
+    HF_HUB_DISABLE_SYMLINKS_WARNING=1
+
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

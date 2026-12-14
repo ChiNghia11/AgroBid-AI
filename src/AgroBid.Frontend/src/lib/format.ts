@@ -1,8 +1,16 @@
+const rawApiBase = process.env.NEXT_PUBLIC_API_BASE?.trim();
+
 export const API_BASE =
-  process.env.NEXT_PUBLIC_API_BASE || "http://localhost:5278";
+  rawApiBase === "SAME_ORIGIN" || rawApiBase === "/"
+    ? ""
+    : (rawApiBase || "http://localhost:5278").replace(/\/+$/, "");
+
+const rawAiBase = process.env.NEXT_PUBLIC_AI_BASE?.trim();
 
 export const AI_BASE =
-  process.env.NEXT_PUBLIC_AI_BASE || "http://localhost:8000";
+  rawAiBase === "SAME_ORIGIN" || rawAiBase === "/"
+    ? ""
+    : (rawAiBase || "http://localhost:8000").replace(/\/+$/, "");
 
 export function formatNumber(value: number | undefined | null): string {
   return new Intl.NumberFormat("vi-VN").format(Math.round(value || 0));

@@ -1,0 +1,133 @@
+# ==============================================================================
+# AgroBid AI - Production Public Sandbox Stack (Tối ưu cho Azure for Students B2s)
+# - Chạy trọn vẹn 4 dịch vụ + Caddy Auto-HTTPS trên 1 VM Ubuntu (4 GB RAM + 4 GB Swap)
+# - Không mở cổng 1433 (SQL), 5278 (Backend) hay 8000 (AI) ra Internet công khai
+# ==============================================================================
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: agrobid-sqlserver
+    restart: unless-stopped
+    mem_limit: 1400m
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Thieu MSSQL_SA_PASSWORD trong .env}"
+      MSSQL_MEMORY_LIMIT_MB: "1024"
+    volumes:
+      - agrobid_sql_data:/var/opt/mssql
+      - ./database/AgroBidDb_Init.sql:/init/AgroBidDb_Init.sql:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" > /dev/null 2>&1"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: agrobid-db-init
+    restart: "no"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Thieu MSSQL_SA_PASSWORD trong .env}"
+    volumes:
+      - ./database/AgroBidDb_Init.sql:/init/AgroBidDb_Init.sql:ro
+    entrypoint:
+      [
+        "/bin/bash",
+        "-c",
+        "EXISTS=$$(/opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -h -1 -W -Q \"SET NOCOUNT ON; SELECT CASE WHEN DB_ID(N'AgroBidDb') IS NULL THEN 0 ELSE 1 END;\"); if [ \"$$EXISTS\" = \"0\" ]; then echo 'Initializing AgroBidDb schema...'; /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -I -b -i /init/AgroBidDb_Init.sql; else echo 'AgroBidDb already exists, skipping destructive init.'; fi"
+      ]
+
+  ai-service:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.ai
+    container_name: agrobid-ai
+    restart: unless-stopped
+    mem_limit: 2600m
+    volumes:
+      - agrobid_ai_models:/app/.models
+      - agrobid_ai_outputs:/app/outputs
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/health > /dev/null || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.backend
+    container_name: agrobid-backend
+    restart: unless-stopped
+    mem_limit: 512m
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      ai-service:
+        condition: service_started
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      AGROBID_CONNECTION_STRING: "Server=sqlserver,1433;Database=AgroBidDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False;"
+      AGROBID_JWT_SECRET: "${AGROBID_JWT_SECRET:?Thieu AGROBID_JWT_SECRET trong .env}"
+      AGROBID_SEED_ADMIN_PASSWORD: "${AGROBID_SEED_ADMIN_PASSWORD:?Thieu AGROBID_SEED_ADMIN_PASSWORD trong .env}"
+      AGROBID_AI_BASE_URL: "http://ai-service:8000"
+      AGROBID_CORS_ORIGINS: "${AGROBID_CORS_ORIGINS:-http://localhost}"
+      EscrowBank__Mode: "Sandbox"
+    volumes:
+      - agrobid_ai_outputs:/app/ai-outputs:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:5278/health > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.frontend
+      args:
+        NEXT_PUBLIC_API_BASE: "SAME_ORIGIN"
+        NEXT_PUBLIC_AI_BASE: "SAME_ORIGIN"
+        NEXT_PUBLIC_PUBLIC_DEMO_MODE: "true"
+    container_name: agrobid-frontend
+    restart: unless-stopped
+    mem_limit: 384m
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: agrobid-caddy
+    restart: unless-stopped
+    mem_limit: 128m
+    depends_on:
+      - backend
+      - frontend
+    environment:
+      AGROBID_DOMAIN: "${AGROBID_DOMAIN:-:80}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - agrobid_caddy_data:/data
+      - agrobid_caddy_config:/config
+
+volumes:
+  agrobid_sql_data:
+  agrobid_ai_models:
+  agrobid_ai_outputs:
+  agrobid_caddy_data:
+  agrobid_caddy_config:

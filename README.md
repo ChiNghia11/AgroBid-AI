@@ -1,7 +1,7 @@
 # AgroBid — Sàn Đấu Giá Nông Sản & Chuỗi Cung Ứng Lạnh ĐBSCL
 
 > **Đồ án 2** · Sinh viên: **Nguyễn Chí Nghĩa (MSSV: 234794)**  
-> **Trạng thái:** Code Freeze + Public Sandbox Beta Ready (`19/19` Unit Test PASS · `58/58` Red-Team PASS · `25/25` Next.js Routes PASS)
+> **Trạng thái:** Code Freeze + Public Sandbox Cloud-Ready (`19/19` Unit Test PASS · `41/41` Real-World Human UAT PASS · `26/26` Next.js Routes PASS)
 
 ## 1. Kiến trúc tổng thể (3 dịch vụ)
 
@@ -71,3 +71,11 @@ Hoặc đặt biến môi trường: `AGROBID_CONNECTION_STRING`, `AGROBID_JWT_S
 cd src\AgroBid.Backend
 dotnet test
 ```
+
+## 7. Triển khai công khai 24/7 trên Azure for Students (Docker + HTTPS tự động)
+
+Dự án đã đóng gói sẵn bộ triển khai tối ưu cho máy ảo **Azure for Students (`Standard_B2s` — 2 vCPU, 4 GB RAM + 4 GB Swap SSD, $100/năm không cần thẻ Visa)**:
+- `docker-compose.yml` + `deploy/Dockerfile.{backend,ai,frontend}` (PyTorch CPU-only, Next.js standalone, SQL Server Express giới hạn RAM).
+- `deploy/Caddyfile`: Reverse proxy 1 tên miền HTTPS duy nhất (tự cấp SSL Let's Encrypt, hỗ trợ SignalR WebSocket, ẩn hoàn toàn cổng `1433 / 5278 / 8000`).
+- `deploy/setup_azure_vm.sh` & `deploy/reset_public_demo.sh`: Cài đặt bằng 1 lệnh, tự sinh khóa bảo mật ngẫu nhiên và tự làm mới dữ liệu Sandbox lúc `00:00` mỗi ngày.
+- Xem hướng dẫn từng bước tại **[deploy/AZURE_DEPLOY_GUIDE.md](deploy/AZURE_DEPLOY_GUIDE.md)**.

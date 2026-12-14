@@ -17,6 +17,7 @@ import base64
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import urllib.error
@@ -30,11 +31,16 @@ IMG_DIR = ROOT_DIR / "docs" / "AnhNongSan"
 
 SQL_SERVER = os.environ.get("AGROBID_SQL_SERVER", "MSINGHIA")
 SQL_DB = os.environ.get("AGROBID_SQL_DB", "AgroBidDb")
+SQL_USER = os.environ.get("AGROBID_SQL_USER", "").strip()
+SQL_PASSWORD = os.environ.get("AGROBID_SQL_PASSWORD", "").strip()
+SQL_DOCKER_CONTAINER = os.environ.get("AGROBID_SQL_DOCKER_CONTAINER", "").strip()
+SKIP_DIRECT_AI_HEALTH = os.environ.get("AGROBID_SKIP_DIRECT_AI_HEALTH", "").strip().lower() in ("1", "true", "yes")
+ADMIN_PASSWORD = os.environ.get("AGROBID_SEED_ADMIN_PASSWORD", "180103").strip() or "180103"
 API_BASE = os.environ.get("AGROBID_API_BASE", "http://127.0.0.1:5278").rstrip("/")
 AI_BASE = os.environ.get("AGROBID_AI_BASE", "http://127.0.0.1:8000").rstrip("/")
 
 STANDARD_ACCOUNTS = [
-    ("Admin", "0917776313", "180103", "Nguyễn Chí Nghĩa", "nghia1111646@gmail.com"),
+    ("Admin", "0917776313", ADMIN_PASSWORD, "Nguyễn Chí Nghĩa", "nghia1111646@gmail.com"),
     ("Farmer", "0901000001", "123456", "HTX Sầu Riêng Cai Lậy", "farmer1@agrobid.vn"),
     ("Buyer", "0902000001", "123456", "Thương Lái Minh Phát", "buyer1@agrobid.vn"),
     ("Buyer", "0902000002", "123456", "Vựa Trái Cây Cần Thơ", "buyer2@agrobid.vn"),
@@ -105,9 +111,49 @@ def api_request(
             return e.code, raw
 
 
+def resolve_sqlcmd_bin() -> str:
+    found = shutil.which("sqlcmd")
+    if found:
+        return found
+    for candidate in ("/opt/mssql-tools18/bin/sqlcmd", "/opt/mssql-tools/bin/sqlcmd"):
+        if Path(candidate).exists():
+            return candidate
+    return "sqlcmd"
+
+
 def run_sql(query: str) -> str:
+    if SQL_DOCKER_CONTAINER:
+        cmd = [
+            "docker",
+            "exec",
+            "-i",
+            SQL_DOCKER_CONTAINER,
+            "/opt/mssql-tools18/bin/sqlcmd",
+            "-S",
+            "localhost",
+            "-d",
+            SQL_DB,
+            "-U",
+            SQL_USER or "sa",
+            "-P",
+            SQL_PASSWORD,
+            "-C",
+            "-I",
+            "-b",
+            "-W",
+            "-Q",
+            query,
+        ]
+    else:
+        cmd = [resolve_sqlcmd_bin(), "-S", SQL_SERVER, "-d", SQL_DB]
+        if SQL_USER and SQL_PASSWORD:
+            cmd.extend(["-U", SQL_USER, "-P", SQL_PASSWORD])
+        else:
+            cmd.append("-E")
+        cmd.extend(["-C", "-I", "-b", "-W", "-Q", query])
+
     proc = subprocess.run(
-        ["sqlcmd", "-S", SQL_SERVER, "-d", SQL_DB, "-E", "-C", "-I", "-b", "-W", "-Q", query],
+        cmd,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -119,19 +165,20 @@ def run_sql(query: str) -> str:
 
 
 def check_services_ready() -> None:
-    print("[1/5] Kiểm tra trạng thái Backend (.NET 9 :5278) và Python AI Vision (:8000)...")
-    try:
-        st_ai, ai_body = api_request("GET", f"{AI_BASE}/health", timeout=10)
-        if st_ai != 200:
-            raise RuntimeError(f"Python AI /health trả về HTTP {st_ai}: {ai_body}")
-    except Exception as exc:
-        raise SystemExit(
-            f"[LỖI] Python AI Microservice ({AI_BASE}) chưa sẵn sàng: {exc}\n"
-            "Vui lòng chạy Run_AgroBid.bat trước khi chạy Reset_Demo_Data.bat."
-        )
+    print("[1/5] Kiểm tra trạng thái Backend và Python AI Vision...")
+    if not SKIP_DIRECT_AI_HEALTH:
+        try:
+            st_ai, ai_body = api_request("GET", f"{AI_BASE}/health", timeout=15)
+            if st_ai != 200:
+                raise RuntimeError(f"Python AI /health trả về HTTP {st_ai}: {ai_body}")
+        except Exception as exc:
+            raise SystemExit(
+                f"[LỖI] Python AI Microservice ({AI_BASE}) chưa sẵn sàng: {exc}\n"
+                "Vui lòng chạy Run_AgroBid.bat trước khi chạy Reset_Demo_Data.bat."
+            )
 
     try:
-        st_api, api_body = api_request("GET", f"{API_BASE}/api/v1/sessions/active", timeout=10)
+        st_api, api_body = api_request("GET", f"{API_BASE}/api/v1/sessions/active", timeout=15)
         if st_api != 200:
             raise RuntimeError(f"Backend /api/v1/sessions/active trả về HTTP {st_api}: {api_body}")
     except Exception as exc:
@@ -174,6 +221,10 @@ WHERE PhoneNumber NOT IN ('0917776313','0901000001','0902000001','0902000002','0
 
 IF OBJECT_ID('dbo.CropReferencePrices','U') IS NOT NULL
 BEGIN
+    UPDATE dbo.CropReferencePrices SET ImageUrl = './images/saurieng.jpg' WHERE CropCode = 'SAU_RIENG_RI6';
+    UPDATE dbo.CropReferencePrices SET ImageUrl = './images/xoai.jpg' WHERE CropCode = 'XOAI_HOA_LOC';
+    UPDATE dbo.CropReferencePrices SET ImageUrl = './images/buoi.jpg' WHERE CropCode = 'BUOI_DA_XANH';
+    UPDATE dbo.CropReferencePrices SET ImageUrl = './images/duahau.jpg' WHERE CropCode = 'DUA_HAU_KHONG_HAT';
     UPDATE dbo.CropReferencePrices
     SET QualitySpec = N'Loại 1 (4–5 trái/kg, vỏ bóng mọng nước)',
         MinPricePerKg = 12000,

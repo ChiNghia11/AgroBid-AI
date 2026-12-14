@@ -1,0 +1,36 @@
+# ==============================================================================
+# AgroBid AI - Single-Origin Reverse Proxy & Auto-HTTPS (Caddy 2)
+# - Chỉ mở cổng 80/443 công khai; Python AI (:8000) & SQL Server (:1433) hoàn toàn nội bộ.
+# - Tự động cấp chứng chỉ SSL Let's Encrypt khi AGROBID_DOMAIN là tên miền (vd: agrobid.southeastasia.cloudapp.azure.com).
+# - Hỗ trợ WebSocket SignalR (/hubs/bidding) nguyên bản không cần cấu hình phức tạp.
+# ==============================================================================
+{$AGROBID_DOMAIN::80} {
+    encode zstd gzip
+
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    # Next.js server-side RSS API (giữ ở Frontend container)
+    handle /api/agri-news* {
+        reverse_proxy frontend:3000
+    }
+
+    # Backend .NET 9 REST API, SignalR Hubs, ảnh nông sản & ảnh Bounding Box AI
+    @backend {
+        path /api/* /hubs/* /images/* /outputs/* /health
+    }
+    handle @backend {
+        reverse_proxy backend:5278 {
+            flush_interval -1
+        }
+    }
+
+    # Toàn bộ giao diện Next.js App Router
+    handle {
+        reverse_proxy frontend:3000
+    }
+}

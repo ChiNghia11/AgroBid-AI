@@ -1,0 +1,43 @@
+# ==============================================================================
+# AgroBid Frontend (Next.js 15 Standalone Production Build)
+# Dùng SAME_ORIGIN để chạy mượt qua 1 tên miền HTTPS duy nhất của Caddy
+# ==============================================================================
+FROM node:20-alpine AS deps
+WORKDIR /app
+COPY src/AgroBid.Frontend/package.json src/AgroBid.Frontend/package-lock.json ./
+RUN npm ci
+
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY src/AgroBid.Frontend/ ./
+RUN mkdir -p /app/public
+
+ARG NEXT_PUBLIC_API_BASE=SAME_ORIGIN
+ARG NEXT_PUBLIC_AI_BASE=SAME_ORIGIN
+ARG NEXT_PUBLIC_PUBLIC_DEMO_MODE=true
+
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    NEXT_PUBLIC_API_BASE=${NEXT_PUBLIC_API_BASE} \
+    NEXT_PUBLIC_AI_BASE=${NEXT_PUBLIC_AI_BASE} \
+    NEXT_PUBLIC_PUBLIC_DEMO_MODE=${NEXT_PUBLIC_PUBLIC_DEMO_MODE}
+
+RUN npm run build
+
+FROM node:20-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0
+
+RUN addgroup --system --gid 1001 nodejs \
+    && adduser --system --uid 1001 nextjs
+
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+
+USER nextjs
+EXPOSE 3000
+CMD ["node", "server.js"]
