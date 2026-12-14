@@ -33,7 +33,8 @@ start "AgroBid Backend (.NET 9 :5278)" /D "%~dp0src\AgroBid.Backend\AgroBid.Pres
 echo [3/3] Khoi dong Frontend Next.js (App Router + SignalR) tai cong 3000...
 start "AgroBid Frontend (Next.js :3000)" /D "%~dp0src\AgroBid.Frontend" cmd /k "npm run dev"
 
-timeout /t 6 /nobreak >nul
+echo Dang doi Backend (:5278) va Frontend (:3000) khoi dong hoan tat...
+powershell -NoProfile -Command "$deadline = (Get-Date).AddSeconds(35); while ((Get-Date) -lt $deadline) { try { $b = Invoke-WebRequest -Uri 'http://127.0.0.1:5278/api/v1/sessions/active' -UseBasicParsing -TimeoutSec 2; $f = Invoke-WebRequest -Uri 'http://127.0.0.1:3000' -UseBasicParsing -TimeoutSec 2; if ($b.StatusCode -eq 200 -and $f.StatusCode -eq 200) { break } } catch {}; Start-Sleep -Seconds 1 }"
 start "" "http://localhost:3000"
 echo.
 echo Da khoi dong tat ca dich vu:
