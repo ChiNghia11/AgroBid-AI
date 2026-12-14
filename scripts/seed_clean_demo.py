@@ -270,6 +270,24 @@ def ensure_standard_accounts_and_wallets() -> dict[str, str]:
             raise RuntimeError(f"Đăng nhập tài khoản chuẩn {phone} thất bại: HTTP {st} {body}")
         tokens[phone] = body["accessToken"]
 
+    ensure_bank_table_sql = """
+SET NOCOUNT ON;
+IF OBJECT_ID('dbo.LinkedBankAccounts', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.LinkedBankAccounts (
+        Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+        UserId UNIQUEIDENTIFIER NOT NULL,
+        BankCode NVARCHAR(30) NOT NULL,
+        BankName NVARCHAR(150) NOT NULL,
+        AccountNumber NVARCHAR(50) NOT NULL,
+        AccountHolderName NVARCHAR(150) NOT NULL,
+        IsDefault BIT NOT NULL DEFAULT 1,
+        CreatedAtUtc DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+    );
+END
+"""
+    run_sql(ensure_bank_table_sql)
+
     wallet_sql = """
 SET NOCOUNT ON;
 INSERT INTO dbo.EscrowWallets (Id, OwnerId, AvailableBalance, LockedBalance, UpdatedAtUtc)
