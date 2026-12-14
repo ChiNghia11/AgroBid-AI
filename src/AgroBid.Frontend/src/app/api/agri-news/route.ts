@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 
 export interface AgriNewsItem {
@@ -264,8 +265,10 @@ async function fetchSingleFeed(feed: FeedDefinition): Promise<AgriNewsItem[]> {
     const { iso, ts } = parsePubDate(rawDate);
     const imageUrl = extractImageUrl(block, rawDesc);
 
+    const urlHash = createHash("sha256").update(link).digest("hex").slice(0, 16);
+
     parsedItems.push({
-      id: `${feed.sourceDomain}-${Buffer.from(link).toString("base64").slice(0, 18)}`,
+      id: `${feed.sourceDomain}-${urlHash}`,
       title,
       summary: summary.length >= 218 ? `${summary.replace(/\s+\S*$/, "")}…` : summary,
       link,

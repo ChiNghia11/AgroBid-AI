@@ -449,9 +449,9 @@ export function AgriNewsAndBulletins({
               {/* Danh sách tin mới tiếp theo */}
               {secondaryArticles.length > 0 && (
                 <div className="divide-y divide-stone-100">
-                  {secondaryArticles.map((article) => (
+                  {secondaryArticles.map((article, idx) => (
                     <a
-                      key={article.id}
+                      key={`${article.id}-${idx}`}
                       href={article.link}
                       target="_blank"
                       rel="noopener noreferrer"
