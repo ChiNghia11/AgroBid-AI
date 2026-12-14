@@ -1,0 +1,738 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Trang-1" id="OvJ4VoGGGrBzqpCoKNrJ">
+    <mxGraphModel dx="3648" dy="1267" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <UserObject label="" plantUmlData="{&#xa;  &quot;data&quot;: &quot;@startuml AgroBid_UC_Sub1_Farmer_AI\nleft to right direction\nskinparam packageStyle rectangle\nskinparam shadow false\n\nactor \&quot;Nhà vườn / HTX\\n(Farmer)\&quot; as Farmer\nactor \&quot;Quản trị viên\\n(Admin)\&quot; as Admin\nactor \&quot;AI Microservice\\n(YOLOv11 + FastAPI)\&quot; as AI &lt;&lt;System&gt;&gt;\n\nrectangle \&quot;Phân hệ Quản lý Lô Nông sản &amp; Kiểm định Chất lượng AI\&quot; {\n    usecase \&quot;UC1.1: Khởi tạo lô nông sản\\n(Nhập sản lượng, Giờ thu hoạch)\&quot; as UC1_1\n    usecase \&quot;UC1.2: Tải ảnh / video thực tế tại vườn\&quot; as UC1_2\n    usecase \&quot;UC1.3: Phân tích ngoại quan &amp; Gán nhãn A/B/C\\n(YOLOv11 Object Detection)\&quot; as UC1_3\n    usecase \&quot;UC1.4: Cấp Hộ chiếu Chất lượng AI\\n(AI Quality Passport)\&quot; as UC1_4\n    usecase \&quot;UC1.5: Yêu cầu chụp lại ảnh\\n(Khi ảnh mờ / sai vật thể)\&quot; as UC1_5\n    usecase \&quot;UC1.6: Hậu kiểm thủ công bởi Admin\&quot; as UC1_6\n    usecase \&quot;UC1.7: Gợi ý giá sàn &amp; Bước giá tối ưu\\n(RAG Historical Pricing)\&quot; as UC1_7\n    usecase \&quot;UC1.8: Thiết lập Đồng hồ Độ tươi\\n&amp; Công bố phiên đấu giá\&quot; as UC1_8\n}\n\nFarmer --&gt; UC1_1\nFarmer --&gt; UC1_8\n\n&#39; Quan hệ Include bắt buộc\nUC1_1 ..&gt; UC1_2 : &lt;&lt;include&gt;&gt;\nUC1_2 ..&gt; UC1_3 : &lt;&lt;include&gt;&gt;\nUC1_3 ..&gt; UC1_4 : &lt;&lt;include&gt;&gt;\nUC1_8 ..&gt; UC1_7 : &lt;&lt;include&gt;&gt;\n\n&#39; Quan hệ Extend theo ngưỡng Confidence Score (BR-01)\nUC1_5 ..&gt; UC1_3 : &lt;&lt;extend&gt;&gt;\\n[Confidence Score &lt; 50%]\nUC1_6 ..&gt; UC1_3 : &lt;&lt;extend&gt;&gt;\\n[50% &lt;= Score &lt; 80%]\n\nAdmin --&gt; UC1_6\nUC1_3 --&gt; AI\nUC1_7 --&gt; AI\n@enduml&quot;,&#xa;  &quot;config&quot;: null&#xa;}" id="oK6yiQwKw3vj_JLcDoJ4-120">
+          <mxCell connectable="0" parent="1" style="group;transparentBounds=1;editIcon=1;lockedGroup=0;groupPadding=10 10 246 10;" vertex="1">
+            <mxGeometry as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Phân hệ Quản lý Lô Nông sản &amp; Kiểm định Chất lượng AI" plantUmlId="rect_0" plantUmlBaseStyle="swimlane;collapsible=0;startSize=26;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;whiteSpace=wrap;" plantUmlBaseValue="Phân hệ Quản lý Lô Nông sản &amp; Kiểm định Chất lượng AI" id="oK6yiQwKw3vj_JLcDoJ4-121">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-120" style="swimlane;collapsible=0;startSize=26;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;whiteSpace=wrap;" vertex="1">
+            <mxGeometry height="630" width="1402" x="2990" y="20" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC1.1: Khởi tạo lô nông sản&lt;br&gt;(Nhập sản lượng, Giờ thu hoạch)" plantUmlId="uc_1" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC1.1: Khởi tạo lô nông sản&lt;br&gt;(Nhập sản lượng, Giờ thu hoạch)" id="oK6yiQwKw3vj_JLcDoJ4-122">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-121" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="61" width="281" x="20" y="46" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC1.8: Thiết lập Đồng hồ Độ tươi&lt;br&gt;&amp;amp; Công bố phiên đấu giá" plantUmlId="uc_2" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC1.8: Thiết lập Đồng hồ Độ tươi&lt;br&gt;&amp;amp; Công bố phiên đấu giá" id="oK6yiQwKw3vj_JLcDoJ4-123">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-121" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="61" width="280" x="20.5" y="147" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC1.5: Yêu cầu chụp lại ảnh&lt;br&gt;(Khi ảnh mờ / sai vật thể)" plantUmlId="uc_3" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC1.5: Yêu cầu chụp lại ảnh&lt;br&gt;(Khi ảnh mờ / sai vật thể)" id="oK6yiQwKw3vj_JLcDoJ4-124">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-121" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="57" width="259" x="780" y="268" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC1.6: Hậu kiểm thủ công bởi Admin" plantUmlId="uc_4" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC1.6: Hậu kiểm thủ công bởi Admin" id="oK6yiQwKw3vj_JLcDoJ4-125">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-121" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="59" width="269" x="26" y="345" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC1.2: Tải ảnh / video thực tế tại vườn" plantUmlId="uc_5" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC1.2: Tải ảnh / video thực tế tại vườn" id="oK6yiQwKw3vj_JLcDoJ4-126">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-121" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="62" width="287" x="400" y="80" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC1.7: Gợi ý giá sàn &amp;amp; Bước giá tối ưu&lt;br&gt;(RAG Historical Pricing)" plantUmlId="uc_6" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC1.7: Gợi ý giá sàn &amp;amp; Bước giá tối ưu&lt;br&gt;(RAG Historical Pricing)" id="oK6yiQwKw3vj_JLcDoJ4-127">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-121" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="67" width="311" x="370" y="201" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC1.3: Phân tích ngoại quan &amp;amp; Gán nhãn A/B/C&lt;br&gt;(YOLOv11 Object Detection)" plantUmlId="uc_7" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC1.3: Phân tích ngoại quan &amp;amp; Gán nhãn A/B/C&lt;br&gt;(YOLOv11 Object Detection)" id="oK6yiQwKw3vj_JLcDoJ4-128">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-121" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="79" width="372" x="700" y="466" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC1.4: Cấp Hộ chiếu Chất lượng AI&lt;br&gt;(AI Quality Passport)" plantUmlId="uc_8" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC1.4: Cấp Hộ chiếu Chất lượng AI&lt;br&gt;(AI Quality Passport)" id="oK6yiQwKw3vj_JLcDoJ4-129">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-121" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="63" width="293" x="1039" y="325" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«include»" plantUmlId="rel_17" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«include»" id="oK6yiQwKw3vj_JLcDoJ4-138">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-121" source="oK6yiQwKw3vj_JLcDoJ4-122" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-126">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«include»" plantUmlId="rel_20" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«include»" id="oK6yiQwKw3vj_JLcDoJ4-141">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-121" source="oK6yiQwKw3vj_JLcDoJ4-123" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-127">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«extend»&#xa;&#xa;[Confidence Score &amp;lt; 50%]" plantUmlId="rel_21" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«extend»&#xa;&#xa;[Confidence Score &amp;lt; 50%]" id="oK6yiQwKw3vj_JLcDoJ4-142">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-121" source="oK6yiQwKw3vj_JLcDoJ4-124" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-128">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«extend»&#xa;&#xa;[50% &amp;lt;= Score &amp;lt; 80%]" plantUmlId="rel_22" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«extend»&#xa;&#xa;[50% &amp;lt;= Score &amp;lt; 80%]" id="oK6yiQwKw3vj_JLcDoJ4-143">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-121" source="oK6yiQwKw3vj_JLcDoJ4-125" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-128">
+            <mxGeometry relative="1" x="0.0328" y="-74" as="geometry">
+              <mxPoint as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="«include»" plantUmlId="rel_18" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«include»" id="oK6yiQwKw3vj_JLcDoJ4-139">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-121" source="oK6yiQwKw3vj_JLcDoJ4-126" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-128">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«include»" plantUmlId="rel_19" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«include»" id="oK6yiQwKw3vj_JLcDoJ4-140">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-121" source="oK6yiQwKw3vj_JLcDoJ4-128" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-129">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_9" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-130">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-120" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="2880" y="108" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Nhà vườn / HTX&#xa;(Farmer)" plantUmlId="actorlbl_10" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="Nhà vườn / HTX&#xa;(Farmer)" id="oK6yiQwKw3vj_JLcDoJ4-131">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-130" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="17" width="198" x="-79" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_11" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-132">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-120" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="2880" y="231" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«System»&#xa;AI Microservice&#xa;(YOLOv11 + FastAPI)" plantUmlId="actorlbl_12" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="«System»&#xa;AI Microservice&#xa;(YOLOv11 + FastAPI)" id="oK6yiQwKw3vj_JLcDoJ4-133">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-132" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="34" width="279" x="-119.5" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_13" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-134">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-120" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="2880" y="355" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Quản trị viên&#xa;(Admin)" plantUmlId="actorlbl_14" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="Quản trị viên&#xa;(Admin)" id="oK6yiQwKw3vj_JLcDoJ4-135">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-134" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="17" width="173" x="-66.5" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_15" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-136">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-120" source="oK6yiQwKw3vj_JLcDoJ4-130" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-122">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_16" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-137">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-120" source="oK6yiQwKw3vj_JLcDoJ4-130" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-123">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_23" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-144">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-120" source="oK6yiQwKw3vj_JLcDoJ4-134" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-125">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_24" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-145">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-120" source="oK6yiQwKw3vj_JLcDoJ4-128" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-132">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_25" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-146">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-120" source="oK6yiQwKw3vj_JLcDoJ4-127" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-132">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlData="{&#xa;  &quot;data&quot;: &quot;@startuml AgroBid_UC_Sub2_Bidding_Escrow\nleft to right direction\nskinparam packageStyle rectangle\nskinparam shadow false\n\nactor \&quot;Thương lái\\n(Buyer)\&quot; as Buyer\nactor \&quot;Nhà vườn\\n(Farmer)\&quot; as Farmer\nactor \&quot;Cổng Thanh toán\\n(VietQR / PayOS)\&quot; as PayOS &lt;&lt;System&gt;&gt;\nactor \&quot;AI RAG &amp; QuestPDF\\nService\&quot; as PDFService &lt;&lt;System&gt;&gt;\n\nrectangle \&quot;Phân hệ Đấu giá Thời gian thực &amp; Ví Tạm giữ Bảo đảm (Escrow)\&quot; {\n    usecase \&quot;UC2.1: Nạp tiền vào Ví Escrow\&quot; as UC2_1\n    usecase \&quot;UC2.2: Đối soát chữ ký HMAC-SHA256\\n&amp; Cộng số dư khả dụng\&quot; as UC2_2\n    usecase \&quot;UC2.3: Truy cập Phòng đấu giá trực tiếp\\n(SignalR Real-time Room)\&quot; as UC2_3\n    usecase \&quot;UC2.4: Đặt mức giá mới (Place Bid)\&quot; as UC2_4\n    usecase \&quot;UC2.5: Kiểm tra Bước giá &amp; Khóa phân tán\\n(Redis Redlock)\&quot; as UC2_5\n    usecase \&quot;UC2.6: Đóng băng 10% cọc người mới\\n&amp; Giải phóng cọc người cũ\&quot; as UC2_6\n    usecase \&quot;UC2.7: Kích hoạt gia hạn Soft-Close (+30s)\&quot; as UC2_7\n    usecase \&quot;UC2.8: Tra cứu quy chuẩn bảo quản với AI\&quot; as UC2_8\n    usecase \&quot;UC2.9: Tự động chốt phiên khi hết giờ\\n(Outbox Pattern &amp; RabbitMQ)\&quot; as UC2_9\n    usecase \&quot;UC2.10: Sinh Hợp đồng điện tử PDF kèm mã QR\&quot; as UC2_10\n}\n\nBuyer --&gt; UC2_1\nBuyer --&gt; UC2_3\nBuyer --&gt; UC2_4\nBuyer --&gt; UC2_8\nFarmer --&gt; UC2_3\n\nUC2_1 ..&gt; UC2_2 : &lt;&lt;include&gt;&gt;\nUC2_2 --&gt; PayOS\n\n&#39; Luồng Đặt giá chặt chẽ\nUC2_4 ..&gt; UC2_5 : &lt;&lt;include&gt;&gt;\nUC2_4 ..&gt; UC2_6 : &lt;&lt;include&gt;&gt;\nUC2_7 ..&gt; UC2_4 : &lt;&lt;extend&gt;&gt;\\n[Đặt giá hợp lệ khi còn &lt;= 15s]\n\n&#39; Luồng Chốt phiên\nUC2_9 ..&gt; UC2_10 : &lt;&lt;include&gt;&gt;\nUC2_8 --&gt; PDFService\nUC2_10 --&gt; PDFService\n@enduml&quot;,&#xa;  &quot;config&quot;: null&#xa;}" id="oK6yiQwKw3vj_JLcDoJ4-147">
+          <mxCell connectable="0" parent="1" style="group;transparentBounds=1;editIcon=1;lockedGroup=0;groupPadding=10;" vertex="1">
+            <mxGeometry as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Phân hệ Đấu giá Thời gian thực &amp; Ví Tạm giữ Bảo đảm (Escrow)" plantUmlId="rect_0" plantUmlBaseStyle="swimlane;collapsible=0;startSize=26;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;whiteSpace=wrap;" plantUmlBaseValue="Phân hệ Đấu giá Thời gian thực &amp; Ví Tạm giữ Bảo đảm (Escrow)" id="oK6yiQwKw3vj_JLcDoJ4-148">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-147" style="swimlane;collapsible=0;startSize=26;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;whiteSpace=wrap;" vertex="1">
+            <mxGeometry height="650" width="1112" x="1380" y="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC2.1: Nạp tiền vào Ví Escrow" plantUmlId="uc_1" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC2.1: Nạp tiền vào Ví Escrow" id="oK6yiQwKw3vj_JLcDoJ4-149">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-148" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="51" width="233" x="66" y="46" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC2.8: Tra cứu quy chuẩn bảo quản với AI" plantUmlId="uc_2" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC2.8: Tra cứu quy chuẩn bảo quản với AI" id="oK6yiQwKw3vj_JLcDoJ4-150">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-148" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="66" width="306" x="29.5" y="137" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC2.3: Truy cập Phòng đấu giá trực tiếp&lt;br&gt;(SignalR Real-time Room)" plantUmlId="uc_3" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC2.3: Truy cập Phòng đấu giá trực tiếp&lt;br&gt;(SignalR Real-time Room)" id="oK6yiQwKw3vj_JLcDoJ4-151">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-148" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="70" width="325" x="200" y="233" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC2.7: Kích hoạt gia hạn Soft-Close (+30s)" plantUmlId="uc_4" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC2.7: Kích hoạt gia hạn Soft-Close (+30s)" id="oK6yiQwKw3vj_JLcDoJ4-152">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-148" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="68" width="316" x="10" y="400" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC2.9: Tự động chốt phiên khi hết giờ&lt;br&gt;(Outbox Pattern &amp;amp; RabbitMQ)" plantUmlId="uc_5" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC2.9: Tự động chốt phiên khi hết giờ&lt;br&gt;(Outbox Pattern &amp;amp; RabbitMQ)" id="oK6yiQwKw3vj_JLcDoJ4-153">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-148" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="67" width="312" x="706.5" y="540" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC2.2: Đối soát chữ ký HMAC-SHA256&lt;br&gt;&amp;amp; Cộng số dư khả dụng" plantUmlId="uc_6" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC2.2: Đối soát chữ ký HMAC-SHA256&lt;br&gt;&amp;amp; Cộng số dư khả dụng" id="oK6yiQwKw3vj_JLcDoJ4-154">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-148" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="67" width="313" x="460" y="110" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC2.4: Đặt mức giá mới (Place Bid)" plantUmlId="uc_7" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC2.4: Đặt mức giá mới (Place Bid)" id="oK6yiQwKw3vj_JLcDoJ4-155">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-148" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="58" width="265" x="450" y="352" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC2.10: Sinh Hợp đồng điện tử PDF kèm mã QR" plantUmlId="uc_8" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC2.10: Sinh Hợp đồng điện tử PDF kèm mã QR" id="oK6yiQwKw3vj_JLcDoJ4-156">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-148" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="73" width="340" x="280" y="534" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC2.5: Kiểm tra Bước giá &amp;amp; Khóa phân tán&lt;br&gt;(Redis Redlock)" plantUmlId="uc_9" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC2.5: Kiểm tra Bước giá &amp;amp; Khóa phân tán&lt;br&gt;(Redis Redlock)" id="oK6yiQwKw3vj_JLcDoJ4-157">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-148" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="72" width="337" x="780" y="280" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC2.6: Đóng băng 10% cọc người mới&lt;br&gt;&amp;amp; Giải phóng cọc người cũ" plantUmlId="uc_10" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC2.6: Đóng băng 10% cọc người mới&lt;br&gt;&amp;amp; Giải phóng cọc người cũ" id="oK6yiQwKw3vj_JLcDoJ4-158">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-148" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="65" width="303" x="780" y="410" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«include»" plantUmlId="rel_24" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«include»" id="oK6yiQwKw3vj_JLcDoJ4-172">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-148" source="oK6yiQwKw3vj_JLcDoJ4-149" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-154">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«extend»&#xa;&#xa;[Đặt giá hợp lệ khi còn &amp;lt;= 15s]" plantUmlId="rel_28" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«extend»&#xa;&#xa;[Đặt giá hợp lệ khi còn &amp;lt;= 15s]" id="oK6yiQwKw3vj_JLcDoJ4-176">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-148" source="oK6yiQwKw3vj_JLcDoJ4-152" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-155">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«include»" plantUmlId="rel_29" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«include»" id="oK6yiQwKw3vj_JLcDoJ4-177">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-148" source="oK6yiQwKw3vj_JLcDoJ4-153" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-156">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«include»" plantUmlId="rel_26" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«include»" id="oK6yiQwKw3vj_JLcDoJ4-174">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-148" source="oK6yiQwKw3vj_JLcDoJ4-155" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-157">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«include»" plantUmlId="rel_27" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«include»" id="oK6yiQwKw3vj_JLcDoJ4-175">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-148" source="oK6yiQwKw3vj_JLcDoJ4-155" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-158">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_11" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-159">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-147" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="1260" y="130" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«System»&#xa;Cổng Thanh toán&#xa;(VietQR / PayOS)" plantUmlId="actorlbl_12" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="«System»&#xa;Cổng Thanh toán&#xa;(VietQR / PayOS)" id="oK6yiQwKw3vj_JLcDoJ4-160">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-159" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="34" width="265" x="-112.5" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_13" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-161">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-147" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="1260" y="270" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Thương lái&#xa;(Buyer)" plantUmlId="actorlbl_14" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="Thương lái&#xa;(Buyer)" id="oK6yiQwKw3vj_JLcDoJ4-162">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-161" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="17" width="150" x="-55" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_15" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-163">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-147" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="1260" y="384" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Nhà vườn&#xa;(Farmer)" plantUmlId="actorlbl_16" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="Nhà vườn&#xa;(Farmer)" id="oK6yiQwKw3vj_JLcDoJ4-164">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-163" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="17" width="151" x="-55.5" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_17" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-165">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-147" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="1260" y="510" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«System»&#xa;AI RAG &amp;amp; QuestPDF&#xa;Service" plantUmlId="actorlbl_18" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="«System»&#xa;AI RAG &amp;amp; QuestPDF&#xa;Service" id="oK6yiQwKw3vj_JLcDoJ4-166">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-165" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="34" width="207" x="-83.5" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_19" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-167">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-147" source="oK6yiQwKw3vj_JLcDoJ4-161" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-149">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_20" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-168">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-147" source="oK6yiQwKw3vj_JLcDoJ4-161" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-151">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_21" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-169">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-147" source="oK6yiQwKw3vj_JLcDoJ4-161" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-155">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_22" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-170">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-147" source="oK6yiQwKw3vj_JLcDoJ4-161" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-150">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_23" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-171">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-147" source="oK6yiQwKw3vj_JLcDoJ4-163" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-151">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_25" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-173">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-147" source="oK6yiQwKw3vj_JLcDoJ4-154" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-159">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_30" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-178">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-147" source="oK6yiQwKw3vj_JLcDoJ4-150" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-165">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_31" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-179">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-147" source="oK6yiQwKw3vj_JLcDoJ4-156" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-165">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlData="{&#xa;  &quot;data&quot;: &quot;@startuml AgroBid_UC_Sub3_Logistics_Handover\nleft to right direction\nskinparam packageStyle rectangle\nskinparam shadow false\n\nactor \&quot;Đơn vị Vận chuyển\\n(Logistics)\&quot; as Logistics\nactor \&quot;Nhà vườn\\n(Farmer)\&quot; as Farmer\nactor \&quot;Thương lái\\n(Buyer)\&quot; as Buyer\nactor \&quot;Quản trị viên\\n(Admin)\&quot; as Admin\n\nrectangle \&quot;Phân hệ Điều phối Chuỗi cung ứng Lạnh &amp; Đối soát Bàn giao\&quot; {\n    usecase \&quot;UC3.1: Gom cụm đơn thắng cuộc theo vị trí\\n&amp; dải nhiệt độ bảo quản (VRP)\&quot; as UC3_1\n    usecase \&quot;UC3.2: Nhận chuyến xe ghép &amp; Lộ trình bản đồ\&quot; as UC3_2\n    usecase \&quot;UC3.3: Cập nhật nhiệt độ thùng lạnh &amp; Vị trí\&quot; as UC3_3\n    usecase \&quot;UC3.4: Quét mã QR Hợp đồng đối soát tại vườn\&quot; as UC3_4\n    usecase \&quot;UC3.5: Tất toán tiền hàng &amp; Giải ngân cho Nông dân\&quot; as UC3_5\n    usecase \&quot;UC3.6: Khấu trừ 100% cọc / Xử lý vi phạm chất lượng\&quot; as UC3_6\n}\n\nLogistics --&gt; UC3_2\nLogistics --&gt; UC3_3\nLogistics --&gt; UC3_4\nFarmer --&gt; UC3_4\nBuyer --&gt; UC3_3\nBuyer --&gt; UC3_4\n\nUC3_2 ..&gt; UC3_1 : &lt;&lt;include&gt;&gt;\nUC3_4 ..&gt; UC3_5 : &lt;&lt;include&gt;&gt;\nUC3_6 ..&gt; UC3_4 : &lt;&lt;extend&gt;&gt;\\n[Bỏ cọc hoặc Hàng sai Hạng AI]\n\nAdmin --&gt; UC3_6\n@enduml&quot;,&#xa;  &quot;config&quot;: null&#xa;}" id="oK6yiQwKw3vj_JLcDoJ4-238">
+          <mxCell connectable="0" parent="1" style="group;transparentBounds=1;editIcon=1;lockedGroup=0;groupPadding=10;" vertex="1">
+            <mxGeometry as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Phân hệ Điều phối Chuỗi cung ứng Lạnh &amp; Đối soát Bàn giao" plantUmlId="rect_0" plantUmlBaseStyle="swimlane;collapsible=0;startSize=26;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;whiteSpace=wrap;" plantUmlBaseValue="Phân hệ Điều phối Chuỗi cung ứng Lạnh &amp; Đối soát Bàn giao" id="oK6yiQwKw3vj_JLcDoJ4-239">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-238" style="swimlane;collapsible=0;startSize=26;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;whiteSpace=wrap;" vertex="1">
+            <mxGeometry height="480" width="1206" x="-190" y="100" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC3.2: Nhận chuyến xe ghép &amp;amp; Lộ trình bản đồ" plantUmlId="uc_1" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC3.2: Nhận chuyến xe ghép &amp;amp; Lộ trình bản đồ" id="oK6yiQwKw3vj_JLcDoJ4-240">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-239" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="72" width="337" x="39.5" y="46" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC3.3: Cập nhật nhiệt độ thùng lạnh &amp;amp; Vị trí" plantUmlId="uc_2" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC3.3: Cập nhật nhiệt độ thùng lạnh &amp;amp; Vị trí" id="oK6yiQwKw3vj_JLcDoJ4-241">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-239" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="69" width="322" x="47" y="158" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC3.6: Khấu trừ 100% cọc / Xử lý vi phạm chất lượng" plantUmlId="uc_3" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC3.6: Khấu trừ 100% cọc / Xử lý vi phạm chất lượng" id="oK6yiQwKw3vj_JLcDoJ4-242">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-239" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="80" width="376" x="55" y="370" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC3.1: Gom cụm đơn thắng cuộc theo vị trí&lt;br&gt;&amp;amp; dải nhiệt độ bảo quản (VRP)" plantUmlId="uc_4" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC3.1: Gom cụm đơn thắng cuộc theo vị trí&lt;br&gt;&amp;amp; dải nhiệt độ bảo quản (VRP)" id="oK6yiQwKw3vj_JLcDoJ4-243">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-239" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="75" width="350" x="431" y="103.5" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC3.4: Quét mã QR Hợp đồng đối soát tại vườn" plantUmlId="uc_5" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC3.4: Quét mã QR Hợp đồng đối soát tại vườn" id="oK6yiQwKw3vj_JLcDoJ4-244">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-239" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="71" width="331" x="460" y="207" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="UC3.5: Tất toán tiền hàng &amp;amp; Giải ngân cho Nông dân" plantUmlId="uc_6" plantUmlBaseStyle="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" plantUmlBaseValue="UC3.5: Tất toán tiền hàng &amp;amp; Giải ngân cho Nông dân" id="oK6yiQwKw3vj_JLcDoJ4-245">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-239" style="ellipse;html=1;fillColor=#F1F1F1;strokeColor=#181818;whiteSpace=wrap;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="79" width="370" x="830" y="50" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«include»" plantUmlId="rel_21" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«include»" id="oK6yiQwKw3vj_JLcDoJ4-260">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-239" source="oK6yiQwKw3vj_JLcDoJ4-240" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-243">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«extend»&#xa;&#xa;[Bỏ cọc hoặc Hàng sai Hạng AI]" plantUmlId="rel_23" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«extend»&#xa;&#xa;[Bỏ cọc hoặc Hàng sai Hạng AI]" id="oK6yiQwKw3vj_JLcDoJ4-262">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-239" source="oK6yiQwKw3vj_JLcDoJ4-242" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-244">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«include»" plantUmlId="rel_22" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«include»" id="oK6yiQwKw3vj_JLcDoJ4-261">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-239" source="oK6yiQwKw3vj_JLcDoJ4-244" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-245">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_7" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-246">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-238" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="-300" y="190" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Đơn vị Vận chuyển&#xa;(Logistics)" plantUmlId="actorlbl_8" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="Đơn vị Vận chuyển&#xa;(Logistics)" id="oK6yiQwKw3vj_JLcDoJ4-247">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-246" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="17" width="227" x="-93.5" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_9" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-248">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-238" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="-300" y="305" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Thương lái&#xa;(Buyer)" plantUmlId="actorlbl_10" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="Thương lái&#xa;(Buyer)" id="oK6yiQwKw3vj_JLcDoJ4-249">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-248" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="17" width="150" x="-55" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_11" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-250">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-238" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="-300" y="420" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Nhà vườn&#xa;(Farmer)" plantUmlId="actorlbl_12" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="Nhà vườn&#xa;(Farmer)" id="oK6yiQwKw3vj_JLcDoJ4-251">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-250" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="17" width="151" x="-55.5" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_13" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-252">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-238" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="-300" y="530" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Quản trị viên&#xa;(Admin)" plantUmlId="actorlbl_14" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="Quản trị viên&#xa;(Admin)" id="oK6yiQwKw3vj_JLcDoJ4-253">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-252" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="17" width="173" x="-66.5" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_15" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-254">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-238" source="oK6yiQwKw3vj_JLcDoJ4-246" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-240">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_16" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-255">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-238" source="oK6yiQwKw3vj_JLcDoJ4-246" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-241">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_17" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;exitX=0.5;exitY=1.37;exitPerimeter=0;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-256">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-238" source="oK6yiQwKw3vj_JLcDoJ4-246" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;exitX=0.5;exitY=1.37;exitPerimeter=0;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-244">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_18" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-257">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-238" source="oK6yiQwKw3vj_JLcDoJ4-250" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-244">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_19" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-258">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-238" source="oK6yiQwKw3vj_JLcDoJ4-248" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-241">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_20" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-259">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-238" source="oK6yiQwKw3vj_JLcDoJ4-248" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-244">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_24" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-263">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-238" source="oK6yiQwKw3vj_JLcDoJ4-252" style="endArrow=block;endFill=1;strokeColor=#181818;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-242">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlData="{&#xa;  &quot;data&quot;: &quot;@startuml AgroBid_Master_UseCase\nleft to right direction\nskinparam packageStyle rectangle\nskinparam actorStyle awesome\nskinparam shadow false\nskinparam usecase {\n    BackgroundColor #F8FAFC\n    BorderColor #0F172A\n    ArrowColor #334155\n    FontName Arial\n}\n\n&#39; === TÁC NHÂN CHÍNH (BÊN TRÁI) ===\nactor \&quot;Nhà vườn / HTX\\n(Farmer)\&quot; as Farmer\nactor \&quot;Thương lái / Thu mua\\n(Buyer)\&quot; as Buyer\nactor \&quot;Đơn vị Vận chuyển\\n(Cold-Chain Logistics)\&quot; as Logistics\nactor \&quot;Quản trị viên Sàn\\n(Platform Admin)\&quot; as Admin\n\n&#39; === TÁC NHÂN HỆ THỐNG PHỤ TRỢ (BÊN PHẢI) ===\nactor \&quot;Microservice AI\\n(YOLOv11 &amp; RAG)\&quot; as AISystem &lt;&lt;System&gt;&gt;\nactor \&quot;Cổng Thanh toán\\n(VietQR / PayOS)\&quot; as PaymentGW &lt;&lt;System&gt;&gt;\n\nrectangle \&quot;Hệ thống Sàn Đấu giá Nông sản &amp; Điều phối Chuỗi cung ứng (AgroBid AI)\&quot; {\n    \n    package \&quot;Nhóm Chung &amp; Định danh\&quot; {\n        usecase \&quot;Đăng nhập / Xác thực định danh (KYC)\&quot; as UC_Auth\n    }\n\n    package \&quot;Phân hệ Nhà vườn &amp; Kiểm định AI\&quot; {\n        usecase \&quot;Đăng lô nông sản nhanh (3 chạm)\&quot; as UC_CreateLot\n        usecase \&quot;Kiểm định chất lượng &amp; Cấp hộ chiếu AI (A/B/C)\&quot; as UC_AIGrade\n        usecase \&quot;Nhận gợi ý giá sàn theo mùa vụ (RAG)\&quot; as UC_AIPrice\n        usecase \&quot;Mở phiên đấu giá theo đồng hồ độ tươi\&quot; as UC_OpenAuction\n    }\n\n    package \&quot;Phân hệ Đấu giá Thời gian thực &amp; Ví Escrow\&quot; {\n        usecase \&quot;Quản lý Ví tạm giữ &amp; Nạp cọc (Escrow)\&quot; as UC_Wallet\n        usecase \&quot;Tham gia Phòng đấu giá &amp; Đặt giá (Real-time)\&quot; as UC_Bid\n        usecase \&quot;Khóa cọc 10% &amp; Giải phóng cọc người cũ\&quot; as UC_EscrowHold\n        usecase \&quot;Gia hạn chống cướp giá (Soft-Close +30s)\&quot; as UC_SoftClose\n        usecase \&quot;Chốt phiên &amp; Xuất Hợp đồng điện tử PDF/QR\&quot; as UC_Settle\n    }\n\n    package \&quot;Phân hệ Điều phối Xe lạnh &amp; Quản trị\&quot; {\n        usecase \&quot;Ghép đơn &amp; Tối ưu lộ trình xe lạnh (VRP)\&quot; as UC_Dispatch\n        usecase \&quot;Cập nhật nhiệt độ bảo quản &amp; Vận chuyển\&quot; as UC_ColdTrack\n        usecase \&quot;Quét mã QR đối soát &amp; Bàn giao 2 chiều\&quot; as UC_QRHandover\n        usecase \&quot;Hậu kiểm lô hàng AI độ tin cậy trung bình\&quot; as UC_AdminReview\n        usecase \&quot;Xử lý tranh chấp cọc &amp; Giám sát hệ thống\&quot; as UC_AdminDispute\n    }\n}\n\n&#39; --- Liên kết của Nhà vườn ---\nFarmer --&gt; UC_Auth\nFarmer --&gt; UC_CreateLot\nFarmer --&gt; UC_OpenAuction\nFarmer --&gt; UC_QRHandover\n\n&#39; --- Liên kết của Thương lái ---\nBuyer --&gt; UC_Auth\nBuyer --&gt; UC_Wallet\nBuyer --&gt; UC_Bid\nBuyer --&gt; UC_QRHandover\n\n&#39; --- Liên kết của Đơn vị vận chuyển ---\nLogistics --&gt; UC_Auth\nLogistics --&gt; UC_Dispatch\nLogistics --&gt; UC_ColdTrack\nLogistics --&gt; UC_QRHandover\n\n&#39; --- Liên kết của Quản trị viên ---\nAdmin --&gt; UC_Auth\nAdmin --&gt; UC_AdminReview\nAdmin --&gt; UC_AdminDispute\n\n&#39; --- Quan hệ Include &amp; Extend cốt lõi ---\nUC_CreateLot ..&gt; UC_AIGrade : &lt;&lt;include&gt;&gt;\nUC_OpenAuction ..&gt; UC_AIPrice : &lt;&lt;include&gt;&gt;\nUC_Bid ..&gt; UC_EscrowHold : &lt;&lt;include&gt;&gt;\nUC_SoftClose ..&gt; UC_Bid : &lt;&lt;extend&gt;&gt;\\n[Thời gian còn &lt;= 15s]\nUC_AdminReview ..&gt; UC_AIGrade : &lt;&lt;extend&gt;&gt;\\n[50% &lt;= AI Score &lt; 80%]\nUC_Bid ..&gt; UC_Settle : &lt;&lt;include&gt;&gt;\n\n&#39; --- Liên kết Tác nhân Hệ thống (Bên phải) ---\nUC_AIGrade --&gt; AISystem\nUC_AIPrice --&gt; AISystem\nUC_Settle --&gt; AISystem\nUC_Wallet --&gt; PaymentGW\n@enduml&quot;,&#xa;  &quot;config&quot;: null&#xa;}" id="oK6yiQwKw3vj_JLcDoJ4-327">
+          <mxCell connectable="0" parent="1" style="group;transparentBounds=1;editIcon=1;lockedGroup=0;groupPadding=10 10 0 10;" vertex="1">
+            <mxGeometry as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Hệ thống Sàn Đấu giá Nông sản &amp; Điều phối Chuỗi cung ứng (AgroBid AI)" plantUmlId="rect_0" plantUmlBaseStyle="swimlane;collapsible=0;startSize=26;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;whiteSpace=wrap;" plantUmlBaseValue="Hệ thống Sàn Đấu giá Nông sản &amp; Điều phối Chuỗi cung ứng (AgroBid AI)" id="oK6yiQwKw3vj_JLcDoJ4-328">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-327" style="swimlane;collapsible=0;startSize=26;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;whiteSpace=wrap;" vertex="1">
+            <mxGeometry height="1280" width="1482" x="38" y="750" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Phân hệ Nhà vườn &amp;amp; Kiểm định AI" plantUmlId="rect_3" plantUmlBaseStyle="shape=folder;tabWidth=290;tabHeight=22;tabPosition=left;html=1;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=1;container=1;collapsible=0;" plantUmlBaseValue="Phân hệ Nhà vườn &amp;amp; Kiểm định AI" id="oK6yiQwKw3vj_JLcDoJ4-331">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-328" style="shape=folder;tabWidth=290;tabHeight=22;tabPosition=left;html=1;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=1;container=1;collapsible=0;" vertex="1">
+            <mxGeometry height="265" width="711" x="582" y="61" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Đăng lô nông sản nhanh (3 chạm)" plantUmlId="uc_4" plantUmlBaseStyle="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" plantUmlBaseValue="Đăng lô nông sản nhanh (3 chạm)" id="oK6yiQwKw3vj_JLcDoJ4-332">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-331" style="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="55" width="250" x="36" y="78.5" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Mở phiên đấu giá theo đồng hồ độ tươi" plantUmlId="uc_5" plantUmlBaseStyle="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" plantUmlBaseValue="Mở phiên đấu giá theo đồng hồ độ tươi" id="oK6yiQwKw3vj_JLcDoJ4-333">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-331" style="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="61" width="282" x="20" y="173.5" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Kiểm định chất lượng &amp;amp; Cấp hộ chiếu AI (A/B/C)" plantUmlId="uc_6" plantUmlBaseStyle="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" plantUmlBaseValue="Kiểm định chất lượng &amp;amp; Cấp hộ chiếu AI (A/B/C)" id="oK6yiQwKw3vj_JLcDoJ4-334">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-331" style="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="76" width="354" x="337" y="68" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Nhận gợi ý giá sàn theo mùa vụ (RAG)" plantUmlId="uc_7" plantUmlBaseStyle="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" plantUmlBaseValue="Nhận gợi ý giá sàn theo mùa vụ (RAG)" id="oK6yiQwKw3vj_JLcDoJ4-335">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-331" style="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="61" width="282" x="373" y="184" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«include»" plantUmlId="rel_47" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«include»" id="oK6yiQwKw3vj_JLcDoJ4-375">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-331" source="oK6yiQwKw3vj_JLcDoJ4-332" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-334">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«include»" plantUmlId="rel_48" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«include»" id="oK6yiQwKw3vj_JLcDoJ4-376">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-331" source="oK6yiQwKw3vj_JLcDoJ4-333" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-335">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Phân hệ Đấu giá Thời gian thực &amp;amp; Ví Escrow" plantUmlId="rect_8" plantUmlBaseStyle="shape=folder;tabWidth=373;tabHeight=22;tabPosition=left;html=1;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=1;container=1;collapsible=0;" plantUmlBaseValue="Phân hệ Đấu giá Thời gian thực &amp;amp; Ví Escrow" id="oK6yiQwKw3vj_JLcDoJ4-336">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-328" style="shape=folder;tabWidth=373;tabHeight=22;tabPosition=left;html=1;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=1;container=1;collapsible=0;" vertex="1">
+            <mxGeometry height="260" width="1070" x="342" y="371" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Quản lý Ví tạm giữ &amp;amp; Nạp cọc (Escrow)" plantUmlId="uc_9" plantUmlBaseStyle="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" plantUmlBaseValue="Quản lý Ví tạm giữ &amp;amp; Nạp cọc (Escrow)" id="oK6yiQwKw3vj_JLcDoJ4-337">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-336" style="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="63" width="291" x="26.5" y="69.5" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Gia hạn chống cướp giá (Soft-Close +30s)" plantUmlId="uc_10" plantUmlBaseStyle="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" plantUmlBaseValue="Gia hạn chống cướp giá (Soft-Close +30s)" id="oK6yiQwKw3vj_JLcDoJ4-338">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-336" style="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="66" width="304" x="20" y="172.5" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Tham gia Phòng đấu giá &amp;amp; Đặt giá (Real-time)" plantUmlId="uc_11" plantUmlBaseStyle="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" plantUmlBaseValue="Tham gia Phòng đấu giá &amp;amp; Đặt giá (Real-time)" id="oK6yiQwKw3vj_JLcDoJ4-339">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-336" style="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="72" width="337" x="359" y="118" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Khóa cọc 10% &amp;amp; Giải phóng cọc người cũ" plantUmlId="uc_12" plantUmlBaseStyle="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" plantUmlBaseValue="Khóa cọc 10% &amp;amp; Giải phóng cọc người cũ" id="oK6yiQwKw3vj_JLcDoJ4-340">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-336" style="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="63" width="291" x="745" y="68" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Chốt phiên &amp;amp; Xuất Hợp đồng điện tử PDF/QR" plantUmlId="uc_13" plantUmlBaseStyle="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" plantUmlBaseValue="Chốt phiên &amp;amp; Xuất Hợp đồng điện tử PDF/QR" id="oK6yiQwKw3vj_JLcDoJ4-341">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-336" style="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="69" width="319" x="731" y="171" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«extend»&#xa;&#xa;[Thời gian còn &amp;lt;= 15s]" plantUmlId="rel_50" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«extend»&#xa;&#xa;[Thời gian còn &amp;lt;= 15s]" id="oK6yiQwKw3vj_JLcDoJ4-378">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-336" source="oK6yiQwKw3vj_JLcDoJ4-338" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-339">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«include»" plantUmlId="rel_49" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«include»" id="oK6yiQwKw3vj_JLcDoJ4-377">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-336" source="oK6yiQwKw3vj_JLcDoJ4-339" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-340">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«include»" plantUmlId="rel_52" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«include»" id="oK6yiQwKw3vj_JLcDoJ4-380">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-336" source="oK6yiQwKw3vj_JLcDoJ4-339" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-341">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Phân hệ Điều phối Xe lạnh &amp;amp; Quản trị" plantUmlId="rect_14" plantUmlBaseStyle="shape=folder;tabWidth=317;tabHeight=22;tabPosition=left;html=1;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=1;container=1;collapsible=0;" plantUmlBaseValue="Phân hệ Điều phối Xe lạnh &amp;amp; Quản trị" id="oK6yiQwKw3vj_JLcDoJ4-342">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-328" style="shape=folder;tabWidth=317;tabHeight=22;tabPosition=left;html=1;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=1;container=1;collapsible=0;" vertex="1">
+            <mxGeometry height="573" width="347" x="354" y="670" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Quét mã QR đối soát &amp;amp; Bàn giao 2 chiều" plantUmlId="uc_15" plantUmlBaseStyle="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" plantUmlBaseValue="Quét mã QR đối soát &amp;amp; Bàn giao 2 chiều" id="oK6yiQwKw3vj_JLcDoJ4-343">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-342" style="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="63" width="289" x="29" y="68" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Ghép đơn &amp;amp; Tối ưu lộ trình xe lạnh (VRP)" plantUmlId="uc_16" plantUmlBaseStyle="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" plantUmlBaseValue="Ghép đơn &amp;amp; Tối ưu lộ trình xe lạnh (VRP)" id="oK6yiQwKw3vj_JLcDoJ4-344">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-342" style="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="66" width="304" x="21.5" y="171" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Cập nhật nhiệt độ bảo quản &amp;amp; Vận chuyển" plantUmlId="uc_17" plantUmlBaseStyle="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" plantUmlBaseValue="Cập nhật nhiệt độ bảo quản &amp;amp; Vận chuyển" id="oK6yiQwKw3vj_JLcDoJ4-345">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-342" style="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="65" width="302" x="22.5" y="277" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Hậu kiểm lô hàng AI độ tin cậy trung bình" plantUmlId="uc_18" plantUmlBaseStyle="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" plantUmlBaseValue="Hậu kiểm lô hàng AI độ tin cậy trung bình" id="oK6yiQwKw3vj_JLcDoJ4-346">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-342" style="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="66" width="307" x="20" y="382" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Xử lý tranh chấp cọc &amp;amp; Giám sát hệ thống" plantUmlId="uc_19" plantUmlBaseStyle="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" plantUmlBaseValue="Xử lý tranh chấp cọc &amp;amp; Giám sát hệ thống" id="oK6yiQwKw3vj_JLcDoJ4-347">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-342" style="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="65" width="301" x="23" y="488" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«extend»&#xa;&#xa;[50% &amp;lt;= AI Score &amp;lt; 80%]" plantUmlId="rel_51" plantUmlBaseStyle="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«extend»&#xa;&#xa;[50% &amp;lt;= AI Score &amp;lt; 80%]" id="oK6yiQwKw3vj_JLcDoJ4-379">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-328" source="oK6yiQwKw3vj_JLcDoJ4-346" style="endArrow=open;dashed=1;dashPattern=5 5;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;verticalAlign=bottom;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="oK6yiQwKw3vj_JLcDoJ4-334">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_20" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-348">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-327" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="-190" y="1311" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«System»&#xa;Cổng Thanh toán&#xa;(VietQR / PayOS)" plantUmlId="actorlbl_21" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="«System»&#xa;Cổng Thanh toán&#xa;(VietQR / PayOS)" id="oK6yiQwKw3vj_JLcDoJ4-349">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-348" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="34" width="265" x="-112.5" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_22" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-350">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-327" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="-190" y="1051" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Thương lái / Thu mua&#xa;(Buyer)" plantUmlId="actorlbl_23" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="Thương lái / Thu mua&#xa;(Buyer)" id="oK6yiQwKw3vj_JLcDoJ4-351">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-350" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="17" width="228" x="-94" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_24" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-352">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-327" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="-190" y="1211" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Nhà vườn / HTX&#xa;(Farmer)" plantUmlId="actorlbl_25" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="Nhà vườn / HTX&#xa;(Farmer)" id="oK6yiQwKw3vj_JLcDoJ4-353">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-352" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="17" width="198" x="-79" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_26" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-354">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-327" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="1640" y="991" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«System»&#xa;Microservice AI&#xa;(YOLOv11 &amp;amp; RAG)" plantUmlId="actorlbl_27" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="«System»&#xa;Microservice AI&#xa;(YOLOv11 &amp;amp; RAG)" id="oK6yiQwKw3vj_JLcDoJ4-355">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-354" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="34" width="256" x="-108" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_28" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-356">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-327" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="-190" y="1441" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Đơn vị Vận chuyển&#xa;(Cold-Chain Logistics)" plantUmlId="actorlbl_29" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="Đơn vị Vận chuyển&#xa;(Cold-Chain Logistics)" id="oK6yiQwKw3vj_JLcDoJ4-357">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-356" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="17" width="309" x="-134.5" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="actor_30" plantUmlBaseStyle="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-358">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-327" style="shape=umlActor;html=1;fillColor=#F1F1F1;strokeColor=#181818;fontColor=#000000;fontSize=14;" vertex="1">
+            <mxGeometry height="60" width="40" x="-190" y="1601" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Quản trị viên Sàn&#xa;(Platform Admin)" plantUmlId="actorlbl_31" plantUmlBaseStyle="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" plantUmlBaseValue="Quản trị viên Sàn&#xa;(Platform Admin)" id="oK6yiQwKw3vj_JLcDoJ4-359">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-358" style="text;html=1;align=center;verticalAlign=middle;spacingBottom=1;fontColor=#000000;fontSize=14;part=1;" vertex="1">
+            <mxGeometry height="17" width="268" x="-114" y="62" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_32" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-360">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-352" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-330">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_33" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-361">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-352" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-332">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_34" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-362">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-352" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-333">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_35" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-363">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-352" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-343">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_36" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-364">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-350" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-330">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_37" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-365">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-350" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-337">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_38" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-366">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-329" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-339">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_39" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-367">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-350" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-343">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_40" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-368">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-356" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-330">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_41" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-369">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-356" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-344">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_42" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-370">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-356" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-345">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_43" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-371">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-356" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-343">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_44" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-372">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-358" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-330">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_45" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-373">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-358" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-346">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_46" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-374">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-358" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-347">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_53" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-381">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-334" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-354">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_54" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-382">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-335" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-354">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_55" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-383">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-341" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-354">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="rel_56" plantUmlBaseStyle="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="oK6yiQwKw3vj_JLcDoJ4-384">
+          <mxCell edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-337" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-348">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="QmElgZrCQWWZdxhKLgc4-59" edge="1" parent="oK6yiQwKw3vj_JLcDoJ4-327" source="oK6yiQwKw3vj_JLcDoJ4-350" style="endArrow=block;endFill=1;strokeColor=#334155;fontColor=#000000;fontSize=13;edgeStyle=none;rounded=0;html=1;curved=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="oK6yiQwKw3vj_JLcDoJ4-329" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-30" y="803" as="sourcePoint" />
+            <mxPoint x="1819" y="777" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <UserObject label="Nhóm Chung &amp;amp; Định danh" plantUmlId="rect_1" plantUmlBaseStyle="shape=folder;tabWidth=223;tabHeight=22;tabPosition=left;html=1;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=1;container=1;collapsible=0;" plantUmlBaseValue="Nhóm Chung &amp;amp; Định danh" id="oK6yiQwKw3vj_JLcDoJ4-329">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-327" style="shape=folder;tabWidth=223;tabHeight=22;tabPosition=left;html=1;fillColor=none;strokeColor=#181818;fontColor=#000000;fontSize=13;fontStyle=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=1;container=1;collapsible=0;" vertex="1">
+            <mxGeometry height="151" width="330" x="260" y="791" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Đăng nhập / Xác thực định danh (KYC)" plantUmlId="uc_2" plantUmlBaseStyle="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" plantUmlBaseValue="Đăng nhập / Xác thực định danh (KYC)" id="oK6yiQwKw3vj_JLcDoJ4-330">
+          <mxCell parent="oK6yiQwKw3vj_JLcDoJ4-329" style="ellipse;html=1;fillColor=#F8FAFC;strokeColor=#0F172A;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="63" width="290" x="20" y="68" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

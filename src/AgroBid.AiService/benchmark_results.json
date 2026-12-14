@@ -1,0 +1,319 @@
+{
+  "engine_name": "YOLOv11n + OpenCLIP ViT-B-32 + OpenCV CIELAB/HSV Metrology",
+  "yolo11_ready": true,
+  "openclip_ready": true,
+  "opencv_ready": true,
+  "model_load_seconds": 5.73,
+  "total_inferences": 65,
+  "avg_latency_ms": 272.0,
+  "p95_latency_ms": 441.1,
+  "group_a": {
+    "total_samples": 50,
+    "correct_samples": 50,
+    "overall_accuracy_pct": 100.0,
+    "macro_precision_pct": 100.0,
+    "macro_recall_pct": 100.0,
+    "macro_f1_pct": 100.0,
+    "per_class": {
+      "sầu riêng": {
+        "support": 10,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1_score": 100.0,
+        "avg_confidence": 90.74
+      },
+      "xoài": {
+        "support": 10,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1_score": 100.0,
+        "avg_confidence": 83.72
+      },
+      "bưởi": {
+        "support": 10,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1_score": 100.0,
+        "avg_confidence": 71.66
+      },
+      "cam": {
+        "support": 10,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1_score": 100.0,
+        "avg_confidence": 89.92
+      },
+      "dưa hấu": {
+        "support": 10,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1_score": 100.0,
+        "avg_confidence": 76.92
+      }
+    },
+    "confusion_matrix": {
+      "sầu riêng": {
+        "sầu riêng": 10,
+        "xoài": 0,
+        "bưởi": 0,
+        "cam": 0,
+        "dưa hấu": 0,
+        "REJECTED": 0
+      },
+      "xoài": {
+        "sầu riêng": 0,
+        "xoài": 10,
+        "bưởi": 0,
+        "cam": 0,
+        "dưa hấu": 0,
+        "REJECTED": 0
+      },
+      "bưởi": {
+        "sầu riêng": 0,
+        "xoài": 0,
+        "bưởi": 10,
+        "cam": 0,
+        "dưa hấu": 0,
+        "REJECTED": 0
+      },
+      "cam": {
+        "sầu riêng": 0,
+        "xoài": 0,
+        "bưởi": 0,
+        "cam": 10,
+        "dưa hấu": 0,
+        "REJECTED": 0
+      },
+      "dưa hấu": {
+        "sầu riêng": 0,
+        "xoài": 0,
+        "bưởi": 0,
+        "cam": 0,
+        "dưa hấu": 10,
+        "REJECTED": 0
+      }
+    },
+    "misclassified": []
+  },
+  "group_b": {
+    "total_samples": 15,
+    "total_false_auto_approved": 2,
+    "by_category": {
+      "heavy_blur": {
+        "total": 5,
+        "caught_or_downgraded": 5,
+        "detection_rate_pct": 100.0,
+        "false_auto_approved": 0
+      },
+      "simulated_rot_lesions": {
+        "total": 5,
+        "caught_or_downgraded": 3,
+        "detection_rate_pct": 60.0,
+        "false_auto_approved": 2
+      },
+      "non_agricultural": {
+        "total": 5,
+        "caught_or_downgraded": 5,
+        "detection_rate_pct": 100.0,
+        "false_auto_approved": 0
+      }
+    },
+    "details": [
+      {
+        "category": "heavy_blur",
+        "source": "sầu riêng",
+        "confidence_score": 18.0,
+        "sharpness_score": 5.0,
+        "defect_rate": 5.7,
+        "is_non_agricultural": false,
+        "is_damaged_fruit": true,
+        "blocked_or_flagged": true,
+        "false_auto_approved": false,
+        "latency_ms": 286.4
+      },
+      {
+        "category": "heavy_blur",
+        "source": "xoài",
+        "confidence_score": 18.0,
+        "sharpness_score": 5.0,
+        "defect_rate": 7.2,
+        "is_non_agricultural": false,
+        "is_damaged_fruit": true,
+        "blocked_or_flagged": true,
+        "false_auto_approved": false,
+        "latency_ms": 203.7
+      },
+      {
+        "category": "heavy_blur",
+        "source": "bưởi",
+        "confidence_score": 18.0,
+        "sharpness_score": 5.0,
+        "defect_rate": 11.3,
+        "is_non_agricultural": false,
+        "is_damaged_fruit": true,
+        "blocked_or_flagged": true,
+        "false_auto_approved": false,
+        "latency_ms": 224.3
+      },
+      {
+        "category": "heavy_blur",
+        "source": "cam",
+        "confidence_score": 18.0,
+        "sharpness_score": 5.0,
+        "defect_rate": 15.6,
+        "is_non_agricultural": false,
+        "is_damaged_fruit": true,
+        "blocked_or_flagged": true,
+        "false_auto_approved": false,
+        "latency_ms": 294.4
+      },
+      {
+        "category": "heavy_blur",
+        "source": "dưa hấu",
+        "confidence_score": 18.0,
+        "sharpness_score": 5.0,
+        "defect_rate": 3.9,
+        "is_non_agricultural": false,
+        "is_damaged_fruit": true,
+        "blocked_or_flagged": true,
+        "false_auto_approved": false,
+        "latency_ms": 293.0
+      },
+      {
+        "category": "simulated_rot_lesions",
+        "source": "sầu riêng",
+        "confidence_score": 88.4,
+        "sharpness_score": 89.3,
+        "defect_rate": 5.9,
+        "is_non_agricultural": false,
+        "is_damaged_fruit": false,
+        "blocked_or_flagged": false,
+        "false_auto_approved": true,
+        "latency_ms": 347.9
+      },
+      {
+        "category": "simulated_rot_lesions",
+        "source": "xoài",
+        "confidence_score": 83.5,
+        "sharpness_score": 27.3,
+        "defect_rate": 7.2,
+        "is_non_agricultural": false,
+        "is_damaged_fruit": false,
+        "blocked_or_flagged": false,
+        "false_auto_approved": true,
+        "latency_ms": 239.8
+      },
+      {
+        "category": "simulated_rot_lesions",
+        "source": "bưởi",
+        "confidence_score": 63.6,
+        "sharpness_score": 36.4,
+        "defect_rate": 10.8,
+        "is_non_agricultural": false,
+        "is_damaged_fruit": false,
+        "blocked_or_flagged": true,
+        "false_auto_approved": false,
+        "latency_ms": 262.7
+      },
+      {
+        "category": "simulated_rot_lesions",
+        "source": "cam",
+        "confidence_score": 67.1,
+        "sharpness_score": 72.1,
+        "defect_rate": 8.9,
+        "is_non_agricultural": false,
+        "is_damaged_fruit": false,
+        "blocked_or_flagged": true,
+        "false_auto_approved": false,
+        "latency_ms": 364.2
+      },
+      {
+        "category": "simulated_rot_lesions",
+        "source": "dưa hấu",
+        "confidence_score": 71.6,
+        "sharpness_score": 42.2,
+        "defect_rate": 6.5,
+        "is_non_agricultural": false,
+        "is_damaged_fruit": false,
+        "blocked_or_flagged": true,
+        "false_auto_approved": false,
+        "latency_ms": 433.4
+      },
+      {
+        "category": "non_agricultural",
+        "source": "non_agri_solid_blue",
+        "confidence_score": 12.0,
+        "sharpness_score": 5.0,
+        "defect_rate": 4.3,
+        "is_non_agricultural": true,
+        "is_damaged_fruit": false,
+        "blocked_or_flagged": true,
+        "false_auto_approved": false,
+        "latency_ms": 478.9
+      },
+      {
+        "category": "non_agricultural",
+        "source": "non_agri_document_text",
+        "confidence_score": 30.0,
+        "sharpness_score": 100.0,
+        "defect_rate": 5.4,
+        "is_non_agricultural": true,
+        "is_damaged_fruit": false,
+        "blocked_or_flagged": true,
+        "false_auto_approved": false,
+        "latency_ms": 358.2
+      },
+      {
+        "category": "non_agricultural",
+        "source": "non_agri_checkerboard",
+        "confidence_score": 30.0,
+        "sharpness_score": 100.0,
+        "defect_rate": 4.2,
+        "is_non_agricultural": true,
+        "is_damaged_fruit": false,
+        "blocked_or_flagged": true,
+        "false_auto_approved": false,
+        "latency_ms": 206.3
+      },
+      {
+        "category": "non_agricultural",
+        "source": "non_agri_random_static",
+        "confidence_score": 30.0,
+        "sharpness_score": 100.0,
+        "defect_rate": 7.2,
+        "is_non_agricultural": true,
+        "is_damaged_fruit": false,
+        "blocked_or_flagged": true,
+        "false_auto_approved": false,
+        "latency_ms": 225.0
+      },
+      {
+        "category": "non_agricultural",
+        "source": "non_agri_keyboard_grid",
+        "confidence_score": 30.0,
+        "sharpness_score": 98.8,
+        "defect_rate": 4.1,
+        "is_non_agricultural": true,
+        "is_damaged_fruit": false,
+        "blocked_or_flagged": true,
+        "false_auto_approved": false,
+        "latency_ms": 209.5
+      }
+    ]
+  }
+}

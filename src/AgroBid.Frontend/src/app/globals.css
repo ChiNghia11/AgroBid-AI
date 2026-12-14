@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+:root {
+  --agro-green: #1f6a43;
+  --agro-green-dark: #143d28;
+  --agro-accent: #80a132;
+  --agro-bg: #f6f8f4;
+  --agro-border: #dce3d7;
+}
+
+body {
+  background-color: var(--agro-bg);
+  color: #1c2b22;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@keyframes pulseRing {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+}
+
+.live-pulse {
+  animation: pulseRing 2s infinite;
+}
+
+@keyframes priceFlash {
+  0% {
+    background-color: rgba(163, 230, 53, 0.35);
+    transform: scale(1.03);
+  }
+  100% {
+    background-color: transparent;
+    transform: scale(1);
+  }
+}
+
+.price-flash {
+  animation: priceFlash 0.8s ease-out;
+}

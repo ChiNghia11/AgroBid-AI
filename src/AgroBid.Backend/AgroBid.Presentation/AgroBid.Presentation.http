@@ -1,0 +1,6 @@
+@AgroBid.Presentation_HostAddress = http://localhost:5278
+
+GET {{AgroBid.Presentation_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,53 @@
+# ==============================================================================
+# AgroBid AI - Strict Production .gitignore (Chặn file nặng >100MB & khóa bí mật)
+# ==============================================================================
+
+# 1. Secrets & Local Environment Overrides (TUYỆT ĐỐI KHÔNG PUSH LÊN GITHUB)
+**/appsettings.Development.json
+**/appsettings.Local.json
+.env
+.env.local
+.env.*.local
+*.pfx
+*.key
+*.pem
+
+# 2. .NET 9 Build Artifacts & IDE Files
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+TestResults/
+
+# 3. Node.js / Next.js Dependencies & Build Output
+node_modules/
+.next/
+.npm-cache/
+out/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.vercel
+
+# 4. Python Virtual Environment, AI Model Weights & Generated Outputs
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.models/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+src/AgroBid.AiService/outputs/*
+!src/AgroBid.AiService/outputs/.gitkeep
+src/AgroBid.AiService/datasets/
+
+# 5. Local Tunnel Binaries & Temporary Files
+tools/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

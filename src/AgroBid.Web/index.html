@@ -1,0 +1,2179 @@
+<!doctype html>
+<html lang="vi" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgroBid AI – Sàn Đấu Giá Nông Sản & Chuỗi Cung Ứng Lạnh ĐBSCL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Liên kết file CSS Mô-đun Chatbot & Widget -->
+    <link rel="stylesheet" href="./css/agrobid-widget.css" />
+    <style>
+      :root {
+        --agro-green: #1f6a43;
+        --agro-green-dark: #143d28;
+        --agro-accent: #80a132;
+        --agro-bg: #f7f8f3;
+        --agro-border: #dce3d7;
+        --container-belorta: 1344px;
+      }
+      body {
+        font-family: "Inter", system-ui, sans-serif;
+        background-color: var(--agro-bg);
+        color: #1c2b22;
+        overflow-x: hidden;
+      }
+      .belorta-container {
+        max-width: var(--container-belorta);
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .nav-item {
+        position: relative;
+        padding: 20px 6px;
+        font-weight: 600;
+        font-size: 14.5px;
+        color: #2f3e35;
+        transition: color 0.25s ease;
+      }
+      .nav-item:hover {
+        color: var(--agro-green);
+      }
+      .nav-item.active {
+        color: var(--agro-green-dark);
+        font-weight: 800;
+      }
+      .nav-item.active::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 3.5px;
+        background-color: var(--agro-green);
+        border-radius: 4px 4px 0 0;
+      }
+      .cat-pill {
+        padding: 10px 16px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #4b5563;
+        border-radius: 9999px;
+        background-color: transparent;
+        border: 1px solid transparent;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .cat-pill:hover {
+        color: var(--agro-green);
+        background-color: #eaf3ec;
+      }
+      .cat-pill.active {
+        color: #ffffff;
+        background-color: var(--agro-green);
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(31, 106, 67, 0.22);
+      }
+      .btn-agro {
+        background-color: var(--agro-green);
+        color: #ffffff;
+        transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .btn-agro:hover {
+        background-color: var(--agro-green-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px -4px rgba(20, 61, 40, 0.28);
+      }
+      .btn-outline-agro {
+        border: 1.5px solid #86a393;
+        color: var(--agro-green);
+        background-color: #ffffff;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .btn-outline-agro:hover {
+        background-color: var(--agro-green);
+        color: #ffffff;
+        border-color: var(--agro-green);
+        transform: translateY(-1.5px);
+      }
+      .reveal-on-scroll {
+        opacity: 0;
+        transform: translateY(32px);
+        transition:
+          opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .reveal-on-scroll.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .drimage-zoom {
+        transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .group:hover .drimage-zoom {
+        transform: scale(1.065);
+      }
+      .lot-card {
+        transition:
+          transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+          border-color 0.3s ease;
+      }
+      .lot-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 38px -10px rgba(20, 61, 40, 0.15);
+        border-color: var(--agro-green);
+      }
+      .lot-card .ai-hud-slide {
+        transform: translateY(100%);
+        opacity: 0;
+        transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .lot-card:hover .ai-hud-slide {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      @keyframes aiLaserSweep {
+        0% {
+          top: 8%;
+          opacity: 0.25;
+        }
+        50% {
+          top: 86%;
+          opacity: 0.95;
+        }
+        100% {
+          top: 8%;
+          opacity: 0.25;
+        }
+      }
+      .ai-laser-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          #34d399 20%,
+          #ecfdf5 50%,
+          #34d399 80%,
+          transparent 100%
+        );
+        box-shadow:
+          0 0 14px #10b981,
+          0 0 28px #059669;
+        animation: aiLaserSweep 3.8s ease-in-out infinite;
+        pointer-events: none;
+      }
+      @keyframes aiPulseGlow {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(31, 106, 67, 0.5);
+        }
+        50% {
+          box-shadow: 0 0 0 7px rgba(31, 106, 67, 0);
+        }
+      }
+      .ai-pulse-dot {
+        animation: aiPulseGlow 2s infinite;
+      }
+      .belorta-stat-card {
+        background: linear-gradient(145deg, #ffffff 0%, #f1f6f2 100%);
+        border: 1px solid var(--agro-border);
+        border-radius: 22px;
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+      .belorta-stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 28px -8px rgba(20, 61, 40, 0.12);
+      }
+      #vrpMap {
+        height: 390px;
+        width: 100%;
+        border-radius: 14px;
+        z-index: 10;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <!-- HEADER CHÍNH ĐẦU TRANG -->
+    <header
+      class="bg-white/95 backdrop-blur-md border-b border-[#DCE3D7] sticky top-0 z-40 transition-shadow"
+    >
+      <div
+        class="belorta-container px-4 flex flex-wrap items-center justify-between gap-4"
+      >
+        <div class="flex items-center gap-9">
+          <div
+            class="flex items-center gap-2.5 py-3.5 cursor-pointer group"
+            onclick="navigate('market')"
+          >
+            <div
+              class="w-9 h-9 rounded-xl bg-[#1F6A43] flex items-center justify-center text-white shadow-xs transition-transform group-hover:scale-105"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"
+                />
+              </svg>
+            </div>
+            <div>
+              <span
+                class="font-black text-xl tracking-tight text-[#143D28] block leading-none"
+                >AgroBid <span class="text-[#80A132]">AI</span></span
+              >
+              <span
+                class="text-[10px] font-semibold text-stone-400 tracking-wider uppercase"
+                >Mekong Delta Auction</span
+              >
+            </div>
+          </div>
+
+          <nav
+            id="mainNavLinks"
+            class="flex flex-wrap items-center gap-8"
+          ></nav>
+        </div>
+
+        <div
+          id="headerAuthActions"
+          class="flex items-center gap-2.5 py-2.5"
+        ></div>
+      </div>
+    </header>
+
+    <!-- KHUNG HIỂN THỊ NỘI DUNG CHÍNH -->
+    <main id="appRoot" class="flex-1 belorta-container w-full px-4 py-7"></main>
+
+    <!-- HỘP THOẠI MODAL ĐA NĂNG -->
+    <div
+      id="appModal"
+      class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div
+        id="appModalBody"
+        class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-stone-200"
+      ></div>
+    </div>
+
+    <!-- THÔNG BÁO NỔI (Đặt góc dưới bên trái để nhường góc phải cho Chatbot nổi) -->
+    <div
+      id="toastBox"
+      class="hidden fixed bottom-6 left-6 z-50 max-w-md px-5 py-3.5 rounded-xl bg-[#143D28] text-white text-xs font-semibold shadow-2xl"
+    ></div>
+
+    <!-- ĐIỂM GẮN WIDGET CHATBOT NỔI GÓC DƯỚI BÊN PHẢI -->
+    <div id="agrobidChatbotMount"></div>
+
+    <!-- FOOTER -->
+    <footer
+      class="border-t border-[#DCE3D7] bg-white mt-16 py-10 px-4 text-xs text-stone-600"
+    >
+      <div class="belorta-container flex flex-col gap-6">
+        <div
+          class="flex flex-wrap items-center justify-between gap-6 pb-6 border-b border-stone-200/80"
+        >
+          <div class="space-y-1.5 max-w-md">
+            <div
+              class="flex items-center gap-2 font-black text-base text-[#143D28]"
+            >
+              <svg
+                class="w-5 h-5 text-[#1F6A43]"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path
+                  d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"
+                />
+              </svg>
+              <span>AgroBid AI</span>
+            </div>
+            <p class="text-stone-500 leading-relaxed">
+              Sàn giao dịch đấu giá nông sản hợp tác xã & điều phối chuỗi cung
+              ứng lạnh vùng Đồng bằng sông Cửu Long.
+            </p>
+          </div>
+
+          <div
+            class="flex flex-wrap items-center gap-7 text-stone-700 font-semibold underline underline-offset-4"
+          >
+            <a href="javascript:void(0)" onclick="navigate('guide')"
+              >Cách tham gia đấu giá</a
+            >
+            <span class="text-stone-300 no-underline">|</span>
+            <a href="javascript:void(0)" onclick="navigate('guide')"
+              >Tiền cọc được xử lý thế nào?</a
+            >
+            <span class="text-stone-300 no-underline">|</span>
+            <a
+              href="javascript:void(0)"
+              onclick="toggleChatbotWindow('DIRECT_ADMIN')"
+              >Cần hỗ trợ? (Chat Admin)</a
+            >
+          </div>
+        </div>
+
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 text-stone-500"
+        >
+          <span
+            >© 2026 AgroBid AI • Quản trị viên: Nguyễn Chí Nghĩa (0917776313 –
+            nghia1111646@gmail.com)</span
+          >
+          <div class="flex items-center gap-3">
+            <a
+              href="javascript:void(0)"
+              onclick="navigate('guide')"
+              class="hover:underline"
+              >Hướng dẫn giao dịch</a
+            >
+            <span>•</span>
+            <a
+              href="javascript:void(0)"
+              onclick="navigate('guide')"
+              class="hover:underline"
+              >Quy định đặt cọc</a
+            >
+            <span>•</span>
+            <a
+              href="javascript:void(0)"
+              onclick="toggleChatbotWindow('DIRECT_ADMIN')"
+              class="hover:underline"
+              >Hỗ trợ trực tiếp</a
+            >
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./js/reference-prices.js"></script>
+    <script src="./js/chatbot-support.js"></script>
+    <script src="./js/escrow-banking.js"></script>
+
+    <script>
+      const API_BASE = "http://localhost:5278";
+
+      const MEKONG_CROPS = {
+        "sầu riêng": {
+          fullName: "Sầu riêng Ri6",
+          category: "Sầu riêng",
+          origin: "Cai Lậy",
+          province: "Tiền Giang",
+          sizeSpec: "2–4 kg/trái (Cơm vàng nghệ, hạt lép)",
+          packSpec: "Sọt nhựa thông khí 25 kg",
+          coldTemp: 13.5,
+          unitPriceFloor: 65000,
+          receiveWindow: "Trong 24h sau chốt phiên",
+          seasonStatus: "Đang rộ mùa",
+          seasonBadgeClass: "bg-emerald-100 text-[#1F6A43] border-emerald-300",
+          growerName: "Nhà vườn ĐBSCL định danh",
+          growerCert: "VietGAP • Đã kiểm định AI",
+          identificationGuide:
+            "Trái bầu dục vỏ gai kim tự tháp màu xanh rêu/nâu đồng; khi tách vỏ lộ cùi trắng ngà và múi thịt màu vàng nghệ đậm.",
+          pathologyCheck:
+            "Kiểm tra nấm Phytophthora thối vỏ, mốc trắng/xám & sượng non",
+          healthySign:
+            "Trái nguyên gai nở đều HOẶC trái bổ múi lộ cơm vàng ươm bóng mịn",
+        },
+        xoài: {
+          fullName: "Xoài cát Hòa Lộc",
+          category: "Xoài",
+          origin: "Cao Lãnh",
+          province: "Đồng Tháp",
+          sizeSpec: "350–500 g/trái (Độ ngọt Brix ≥ 16%)",
+          packSpec: "Thùng carton 10 kg có lót xốp",
+          coldTemp: 12.5,
+          unitPriceFloor: 32000,
+          receiveWindow: "Trong 24h sau chốt phiên",
+          seasonStatus: "Nguồn cung dồi dào",
+          seasonBadgeClass: "bg-lime-100 text-lime-900 border-lime-300",
+          growerName: "Nhà vườn ĐBSCL định danh",
+          growerCert: "GlobalGAP • Đã kiểm định AI",
+          identificationGuide:
+            "Trái thuôn dài, bụng tròn, đầu nhọn có eo, vỏ mỏng láng mịn màu vàng tươi khi chín hoặc xanh phủ phấn trắng.",
+          pathologyCheck:
+            "Kiểm tra đốm đen bệnh thán thư (Anthracnose) & thối đầu cuống",
+          healthySign:
+            "Vỏ vàng tươi hoặc xanh sáng căng mịn đồng nhất, thịt quả chắc mịn",
+        },
+        bưởi: {
+          fullName: "Bưởi da xanh",
+          category: "Bưởi",
+          origin: "Chợ Lách",
+          province: "Bến Tre",
+          sizeSpec: "1,2–1,6 kg/trái (Ruột hồng đỏ, bó chặt)",
+          packSpec: "Sọt nhựa lót đệm 20 kg",
+          coldTemp: 14.0,
+          unitPriceFloor: 28000,
+          receiveWindow: "Trong 24h sau chốt phiên",
+          seasonStatus: "Đang rộ mùa",
+          seasonBadgeClass: "bg-emerald-100 text-[#1F6A43] border-emerald-300",
+          growerName: "Nhà vườn ĐBSCL định danh",
+          growerCert: "OCOP 4 Sao • Đã kiểm định AI",
+          identificationGuide:
+            "Quả hình cầu tròn lớn, vỏ xanh căng bóng có mắt tinh dầu; khi bổ ra cùi trắng hồng, tép bưởi màu đỏ hồng (tôm hồng).",
+          pathologyCheck:
+            "Kiểm tra vết thối nhũn ruồi đục quả, loét sẹo sâu & mốc xanh",
+          healthySign:
+            "Quả tròn nặng da xanh bóng HOẶC múi bưởi tôm hồng tươi mọng",
+        },
+        cam: {
+          fullName: "Cam sành Trà Ôn",
+          category: "Cam",
+          origin: "Trà Ôn",
+          province: "Vĩnh Long",
+          sizeSpec: "Loại 1 (4–5 trái/kg, mọng nước)",
+          packSpec: "Sọt nhựa chuyên dụng 25 kg",
+          coldTemp: 11.5,
+          unitPriceFloor: 14000,
+          receiveWindow: "Trong 24h sau chốt phiên",
+          seasonStatus: "Đang vào mùa",
+          seasonBadgeClass: "bg-amber-100 text-amber-900 border-amber-300",
+          growerName: "Nhà vườn ĐBSCL định danh",
+          growerCert: "VietGAP • Đã kiểm định AI",
+          identificationGuide:
+            "Quả tròn hơi dẹt, vỏ dày sần nhẹ màu xanh đậm hoặc vàng cam trên cành lá; ruột vàng cam đậm mọng nước.",
+          pathologyCheck:
+            "Kiểm tra nấm mốc xanh/trắng (Penicillium) & dập ủng nước",
+          healthySign:
+            "Quả tươi chắc, cuống xanh, cắt đôi lộ ruột cam tươi mọng nước",
+        },
+        "dưa hấu": {
+          fullName: "Dưa hấu không hạt",
+          category: "Dưa hấu",
+          origin: "Long Mỹ",
+          province: "Hậu Giang",
+          sizeSpec: "2,5–4 kg/trái (Ruột đỏ son, không hạt)",
+          packSpec: "Đóng sọt có đệm rơm chống va đập",
+          coldTemp: 12.0,
+          unitPriceFloor: 12000,
+          receiveWindow: "Trong 24h sau chốt phiên",
+          seasonStatus: "Đang vào mùa",
+          seasonBadgeClass: "bg-emerald-100 text-[#1F6A43] border-emerald-300",
+          growerName: "Nhà vườn ĐBSCL định danh",
+          growerCert: "An toàn thực phẩm • Đã kiểm định AI",
+          identificationGuide:
+            "Quả tròn/bầu dục vỏ xanh có sọc xanh đen đậm; khi bổ ra ruột màu đỏ tươi đặc ruột, không có hạt đen già.",
+          pathologyCheck:
+            "Kiểm tra dập vỡ nát chảy bọt chua, thối đít quả & úng ruột",
+          healthySign:
+            "Vỏ xanh sọc rõ nét cứng cáp HOẶC miếng dưa bổ ra đỏ tươi giòn chắc",
+        },
+      };
+
+      let state = {
+        page: "market",
+        selectedSessionId: null,
+        detailTab: "info",
+        activeImageIdx: 0,
+        categoryFilter: "Tất cả",
+        searchKeyword: "",
+        regionFilter: "ALL",
+        weightFilter: "ALL",
+        receiveDateFilter: "ALL",
+        sortBy: "ENDING_SOON",
+        registerRole: "Farmer",
+        currentUser: JSON.parse(localStorage.getItem("agrobid_user") || "null"),
+        wallet: { availableBalance: 0, lockedBalance: 0 },
+        sessions: [],
+        pendingReviewLots: [],
+        customUploadedImages: JSON.parse(
+          localStorage.getItem("agrobid_uploaded_imgs") || "{}",
+        ),
+        geminiApiKey: localStorage.getItem("agrobid_gemini_key") || "",
+        isAnalyzingBatch: false,
+        uploadedBatchFiles: [],
+        batchAiSummary: null,
+        savedLotIds: [],
+        hub: null,
+        vrpMap: null,
+      };
+
+      function formatNumber(n) {
+        return new Intl.NumberFormat("vi-VN").format(Math.round(n || 0));
+      }
+
+      function formatVnd(n) {
+        return formatNumber(n) + " đ";
+      }
+
+      function showToast(msg) {
+        const box = document.getElementById("toastBox");
+        box.textContent = msg;
+        box.classList.remove("hidden");
+        setTimeout(() => box.classList.add("hidden"), 4500);
+      }
+
+      function getCropMeta(
+        cropName = "",
+        sessionId = "",
+        lotId = "",
+        serverImages = null,
+        customOrigin = null,
+      ) {
+        const lower = cropName.toLowerCase();
+        let baseMeta = MEKONG_CROPS["sầu riêng"];
+        for (const key of Object.keys(MEKONG_CROPS)) {
+          if (lower.includes(key)) {
+            baseMeta = MEKONG_CROPS[key];
+            break;
+          }
+        }
+        const imgs =
+          (serverImages && serverImages.length > 0 ? serverImages : null) ||
+          state.customUploadedImages[sessionId] ||
+          state.customUploadedImages[lotId] ||
+          state.customUploadedImages[cropName] ||
+          [];
+
+        return {
+          ...baseMeta,
+          origin: customOrigin || baseMeta.origin,
+          images: imgs,
+          coldTemp: baseMeta.coldTemp + "°C",
+        };
+      }
+
+      function getUnitPricePerKg(session) {
+        const w = session.estimatedWeightKg || 1000;
+        return Math.round(session.currentHighestBid / w);
+      }
+
+      function getStepPricePerKg(session) {
+        const w = session.estimatedWeightKg || 1000;
+        return Math.max(100, Math.round(session.minStepPrice / w));
+      }
+
+      function packImageToHybridPayload(imgElement, fileName, dataUrl) {
+        const canvas = document.createElement("canvas");
+        const N = 64;
+        canvas.width = N;
+        canvas.height = N;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(imgElement, 0, 0, N, N);
+
+        const imgData = ctx.getImageData(0, 0, N, N).data;
+        const rgbBytes = new Uint8Array(N * N * 3);
+        let ptr = 0;
+        for (let i = 0; i < N * N; i++) {
+          rgbBytes[ptr++] = imgData[i * 4];
+          rgbBytes[ptr++] = imgData[i * 4 + 1];
+          rgbBytes[ptr++] = imgData[i * 4 + 2];
+        }
+
+        let binary = "";
+        for (let i = 0; i < rgbBytes.length; i++) {
+          binary += String.fromCharCode(rgbBytes[i]);
+        }
+
+        return {
+          fileName,
+          resolution: `${imgElement.naturalWidth || 800}×${imgElement.naturalHeight || 600}px`,
+          base64DataUrl: dataUrl,
+          rgbGrid64Base64: btoa(binary),
+        };
+      }
+
+      function initScrollRevealAndCounters() {
+        const revealObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+              }
+            });
+          },
+          { threshold: 0.08, rootMargin: "0px 0px -20px 0px" },
+        );
+
+        document.querySelectorAll(".reveal-on-scroll").forEach((el) => {
+          revealObserver.observe(el);
+        });
+
+        const counterObserver = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const el = entry.target;
+              const targetVal = parseFloat(
+                el.getAttribute("data-target") || "0",
+              );
+              const suffix = el.getAttribute("data-suffix") || "";
+              const prefix = el.getAttribute("data-prefix") || "";
+              const duration = 1200;
+              const startTime = performance.now();
+
+              function step(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                const current = Math.round(targetVal * easeOut);
+                el.textContent =
+                  prefix +
+                  new Intl.NumberFormat("vi-VN").format(current) +
+                  suffix;
+                if (progress < 1) requestAnimationFrame(step);
+              }
+              requestAnimationFrame(step);
+              obs.unobserve(el);
+            });
+          },
+          { threshold: 0.25 },
+        );
+
+        document.querySelectorAll(".belorta-counter").forEach((el) => {
+          counterObserver.observe(el);
+        });
+      }
+
+      async function syncFromBackend(silent = false) {
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/sessions/active`);
+          if (res.ok) {
+            const dbSessions = await res.json();
+            state.sessions = dbSessions.map((s) => ({
+              ...s,
+              bidCount: s.bidCount || 1,
+              originOverride: s.customOrigin || null,
+              receiveDateOverride: "Trong 24h",
+            }));
+
+            if (
+              state.sessions.length > 0 &&
+              !state.sessions.some(
+                (s) => s.sessionId === state.selectedSessionId,
+              )
+            ) {
+              state.selectedSessionId = state.sessions[0].sessionId;
+            }
+          }
+
+          const pRes = await fetch(
+            `${API_BASE}/api/v1/sessions/pending-review`,
+          );
+          if (pRes.ok) {
+            state.pendingReviewLots = await pRes.json();
+          }
+
+          if (state.currentUser) {
+            const wRes = await fetch(
+              `${API_BASE}/api/v1/sessions/wallet/${state.currentUser.id}`,
+            );
+            if (wRes.ok) state.wallet = await wRes.json();
+          }
+        } catch {}
+
+        if (!silent) render();
+      }
+
+      async function initSignalR() {
+        try {
+          state.hub = new signalR.HubConnectionBuilder()
+            .withUrl(`${API_BASE}/hubs/bidding`)
+            .withAutomaticReconnect()
+            .build();
+
+          state.hub.on("BidPlacedEvent", (data) => {
+            showToast(
+              `🔔 Đồng hồ đấu giá cập nhật mức giá mới: ${formatVnd(data.newHighestBid)} ${data.triggeredSoftClose ? "(+30s Soft-Close!)" : ""}`,
+            );
+            syncFromBackend();
+          });
+
+          state.hub.on("SessionEmergencyClosedEvent", (data) => {
+            const modal = document.getElementById("appModal");
+            const body = document.getElementById("appModalBody");
+            if (modal && body) {
+              body.innerHTML = `
+                <div class="space-y-4">
+                  <div class="p-4 rounded-xl bg-rose-600 text-white font-black text-base">
+                    🚨 Phiên đấu giá bị Admin đóng khẩn cấp
+                  </div>
+                  <p class="text-sm font-bold text-rose-900">Lý do: ${data.reason || data.Reason || "Admin đóng khẩn cấp phiên đấu giá."}</p>
+                  <p class="text-xs text-stone-600">Tiền cọc 10% (nếu có) đã được hoàn trả 100% về Ví Escrow. Toàn bộ nút đặt giá đã bị khóa.</p>
+                  <button onclick="closeModal(); navigate('market')" class="w-full py-2.5 rounded-xl btn-agro text-xs font-extrabold">Quay về Chợ nông sản</button>
+                </div>`;
+              modal.classList.remove("hidden");
+            }
+            syncFromBackend();
+          });
+
+          // Lắng nghe tin nhắn Chat trực tiếp giữa Khách hàng và Admin Nguyễn Chí Nghĩa
+          state.hub.on("SupportMessageEvent", (msg) => {
+            if (msg.threadId === window.chatbotWidgetState.threadId) {
+              syncDirectSupportMessages();
+              if (
+                !window.chatbotWidgetState.isOpen &&
+                msg.senderRole === "Admin"
+              ) {
+                window.chatbotWidgetState.unreadCount++;
+                renderFloatingChatbotDom();
+                showToast(
+                  "💬 Admin Nguyễn Chí Nghĩa vừa phản hồi tin nhắn của bạn!",
+                );
+              }
+            }
+            if (state.currentUser?.role === "Admin") {
+              loadAdminSupportThreads();
+              if (msg.senderRole === "Customer") {
+                showToast(
+                  `💬 Khách hàng ${msg.customerName} vừa gửi câu hỏi mới!`,
+                );
+              }
+            }
+          });
+
+          await state.hub.start();
+          state.sessions.forEach((s) => {
+            state.hub.invoke("JoinAuctionRoom", s.sessionId).catch(() => {});
+          });
+        } catch {}
+      }
+
+      function navigate(page, sessionId = null) {
+        state.page = page;
+        if (sessionId) {
+          state.selectedSessionId = sessionId;
+          state.activeImageIdx = 0;
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (page === "prices") loadReferencePricesFromDb();
+        if (page === "workspace" && state.currentUser?.role === "Admin") {
+          loadAdminSupportThreads();
+        }
+        render();
+        if (page === "workspace" && state.currentUser?.role === "Logistics") {
+          setTimeout(initLogisticsVrpMap, 150);
+        }
+      }
+
+      function renderHeader() {
+        const navItems = [
+          {
+            id: "market",
+            label: "Chợ nông sản",
+            active: state.page === "market" || state.page === "detail",
+          },
+          {
+            id: "prices",
+            label: "Giá tham khảo",
+            active: state.page === "prices",
+          },
+          {
+            id: "guide",
+            label: "Mùa vụ & hướng dẫn",
+            active: state.page === "guide",
+          },
+        ];
+
+        document.getElementById("mainNavLinks").innerHTML = navItems
+          .map(
+            (item) => `
+                <button onclick="navigate('${item.id}')" class="nav-item ${item.active ? "active" : ""}">
+                    ${item.label}
+                </button>
+            `,
+          )
+          .join("");
+
+        const authEl = document.getElementById("headerAuthActions");
+        if (!state.currentUser) {
+          authEl.innerHTML = `
+                    <button onclick="navigate('login')" class="px-4 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-bold text-stone-800 transition">
+                        Đăng nhập
+                    </button>
+                    <button onclick="handleSellButton()" class="px-4 py-2 rounded-xl btn-agro text-xs font-bold shadow-xs">
+                        Đăng bán
+                    </button>`;
+        } else {
+          const pendingBadge =
+            state.currentUser.role === "Admin" &&
+            state.pendingReviewLots.length > 0
+              ? `<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-400 text-[#143D28] font-black text-[10px]">${state.pendingReviewLots.length}</span>`
+              : "";
+          authEl.innerHTML = `
+                    <button onclick="navigate('wallet')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#1F6A43] border border-emerald-200 text-xs font-bold transition">
+                        <span>💳</span> <span>${formatNumber(state.wallet.availableBalance)} đ</span>
+                    </button>
+                    <button onclick="navigate('workspace')" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-bold text-stone-800 transition flex items-center gap-1">
+                        <span>${state.currentUser.fullName} (${state.currentUser.role})</span>
+                        ${pendingBadge}
+                    </button>
+                    <button onclick="handleSellButton()" class="px-4 py-2 rounded-xl btn-agro text-xs font-bold shadow-xs">
+                        Đăng bán
+                    </button>
+                    <button onclick="logoutUser()" title="Đăng xuất" class="px-2.5 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 text-stone-600 hover:text-rose-700 text-xs font-bold transition">
+                        ✕
+                    </button>`;
+        }
+      }
+
+      function handleSellButton() {
+        if (!state.currentUser) {
+          showToast(
+            "Vui lòng đăng nhập hoặc đăng ký tài khoản để bắt đầu đăng bán nông sản.",
+          );
+          navigate("login");
+          return;
+        }
+        navigate("workspace");
+      }
+
+      function render() {
+        renderHeader();
+        const root = document.getElementById("appRoot");
+        if (state.page === "market") root.innerHTML = renderMarketplaceHome();
+        else if (state.page === "detail")
+          root.innerHTML = renderLotDetailPage();
+        else if (state.page === "prices")
+          root.innerHTML = renderReferencePricesPageModule();
+        else if (state.page === "guide")
+          root.innerHTML = renderSeasonAndGuidePage();
+        else if (state.page === "login") root.innerHTML = renderLoginPage();
+        else if (state.page === "register")
+          root.innerHTML = renderRegisterPage();
+        else if (state.page === "wallet") root.innerHTML = renderWalletPage();
+        else if (state.page === "workspace")
+          root.innerHTML = renderRoleWorkspacePage();
+
+        updateCountdowns();
+        setTimeout(initScrollRevealAndCounters, 60);
+      }
+
+      function renderMarketplaceHome() {
+        const categories = [
+          "Tất cả",
+          "Sầu riêng",
+          "Xoài",
+          "Bưởi",
+          "Cam",
+          "Dưa hấu",
+        ];
+
+        let filteredLots = state.sessions.filter((s) => {
+          const meta = getCropMeta(
+            s.cropName,
+            s.sessionId,
+            s.lotId,
+            s.uploadedImages,
+            s.customOrigin,
+          );
+          const matchCat =
+            state.categoryFilter === "Tất cả" ||
+            meta.category === state.categoryFilter;
+          const matchKw =
+            !state.searchKeyword ||
+            s.cropName
+              .toLowerCase()
+              .includes(state.searchKeyword.toLowerCase());
+          const originStr = s.originOverride || meta.origin;
+          const matchReg =
+            state.regionFilter === "ALL" ||
+            originStr.toLowerCase().includes(state.regionFilter.toLowerCase());
+          const w = s.estimatedWeightKg || 1000;
+          const matchWeight =
+            state.weightFilter === "ALL" ||
+            (state.weightFilter === "UNDER_800" && w <= 800) ||
+            (state.weightFilter === "OVER_800" && w > 800);
+
+          return matchCat && matchKw && matchReg && matchWeight;
+        });
+
+        filteredLots.sort((a, b) => {
+          if (state.sortBy === "PRICE_ASC")
+            return getUnitPricePerKg(a) - getUnitPricePerKg(b);
+          if (state.sortBy === "PRICE_DESC")
+            return getUnitPricePerKg(b) - getUnitPricePerKg(a);
+          if (state.sortBy === "WEIGHT_DESC")
+            return (b.estimatedWeightKg || 0) - (a.estimatedWeightKg || 0);
+          return new Date(a.endTimeUtc) - new Date(b.endTimeUtc);
+        });
+
+        return `
+            <div class="space-y-12">
+                <!-- KHỐI 1: BELORTA EDITORIAL HERO -->
+                <section class="reveal-on-scroll rounded-[28px] overflow-hidden border border-[#DCE3D7] bg-gradient-to-br from-[#EAF3EC] via-[#F2F7F3] to-[#E2EFE6] grid grid-cols-1 lg:grid-cols-12 items-center shadow-sm">
+                    <div class="lg:col-span-7 p-7 md:p-11 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-emerald-200 text-[#1F6A43] text-xs font-extrabold shadow-2xs">
+                            <span class="w-2 h-2 rounded-full bg-[#1F6A43] ai-pulse-dot"></span>
+                            <span>Cảm nhận tâm huyết từ những nhà vườn miền Tây</span>
+                        </div>
+
+                        <h1 class="text-3xl md:text-[42px] font-black text-[#143D28] tracking-tight leading-[1.15]">
+                            Tìm nông sản,<br class="hidden sm:inline" /> gặp đúng nhà vườn
+                        </h1>
+                        <p class="text-sm md:text-base text-stone-600 max-w-xl leading-relaxed">
+                            Xem lô hàng đã qua kiểm định ngoại quan AI, so sánh giá đấu trực tiếp và đặt lịch xe lạnh nhận hàng ngay tại vườn.
+                        </p>
+
+                        <form onsubmit="event.preventDefault(); executeMarketSearch()" class="pt-2 flex flex-wrap sm:flex-nowrap items-center gap-2.5 max-w-xl bg-white/80 p-2 rounded-2xl border border-[#DCE3D7] shadow-xs">
+                            <div class="relative flex-1 min-w-[200px]">
+                                <span class="absolute left-3.5 top-2.5 text-stone-400">🔍</span>
+                                <input type="text" id="homeSearchInput" value="${state.searchKeyword}" placeholder="Bạn cần mua nông sản gì?"
+                                    class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-stone-200 bg-white text-sm focus:border-[#1F6A43] focus:outline-none">
+                            </div>
+                            <select id="homeRegionSelect" class="px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white text-sm text-stone-700 font-medium focus:border-[#1F6A43] focus:outline-none">
+                                <option value="ALL">Khu vực</option>
+                                <option value="Cai Lậy" ${state.regionFilter === "Cai Lậy" ? "selected" : ""}>Cai Lậy (Tiền Giang)</option>
+                                <option value="Cao Lãnh" ${state.regionFilter === "Cao Lãnh" ? "selected" : ""}>Cao Lãnh (Đồng Tháp)</option>
+                                <option value="Chợ Lách" ${state.regionFilter === "Chợ Lách" ? "selected" : ""}>Chợ Lách (Bến Tre)</option>
+                                <option value="Trà Ôn" ${state.regionFilter === "Trà Ôn" ? "selected" : ""}>Trà Ôn (Vĩnh Long)</option>
+                                <option value="Long Mỹ" ${state.regionFilter === "Long Mỹ" ? "selected" : ""}>Long Mỹ (Hậu Giang)</option>
+                            </select>
+                            <button type="submit" class="px-6 py-2.5 rounded-xl btn-agro text-sm font-bold whitespace-nowrap">
+                                Tìm kiếm
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-5 h-64 lg:h-[360px] relative overflow-hidden group bg-[#143D28] flex items-center justify-center">
+                        ${
+                          state.sessions.length > 0 &&
+                          getCropMeta(
+                            state.sessions[0].cropName,
+                            state.sessions[0].sessionId,
+                            state.sessions[0].lotId,
+                            state.sessions[0].uploadedImages,
+                          ).images.length > 0
+                            ? `<img src="${getCropMeta(state.sessions[0].cropName, state.sessions[0].sessionId, state.sessions[0].lotId, state.sessions[0].uploadedImages).images[0]}"
+                                   alt="Nông sản mới đăng" class="w-full h-full object-cover drimage-zoom">`
+                            : `<div class="p-8 text-center text-emerald-100/90 space-y-2">
+                                  <div class="w-14 h-14 rounded-2xl bg-white/10 border border-emerald-400/30 flex items-center justify-center mx-auto text-2xl">🌱</div>
+                                  <div class="font-extrabold text-base text-white">Hệ thống Kiểm định Thị giác AI Sẵn sàng</div>
+                                  <p class="text-xs text-emerald-200/80 max-w-xs mx-auto">Hình ảnh thực tế của lô nông sản mới nhất sẽ tự động hiển thị tại đây ngay sau khi được duyệt lên sàn.</p>
+                               </div>`
+                        }
+                        <div class="ai-laser-line"></div>
+                        <div class="absolute top-4 left-4 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-emerald-400/50 text-[11px] font-mono text-emerald-300">
+                            ● AI VISION PASSPORT (BR-01)
+                        </div>
+                    </div>
+                </section>
+
+                <!-- KHỐI 2: LÔ HÀNG ĐANG ĐẤU GIÁ -->
+                <section id="liveLotsSection" class="reveal-on-scroll space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-stone-200">
+                        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                            ${categories
+                              .map(
+                                (cat) => `
+                                <button onclick="state.categoryFilter='${cat}'; render()"
+                                    class="cat-pill whitespace-nowrap ${state.categoryFilter === cat ? "active" : ""}">
+                                    ${cat}
+                                </button>
+                            `,
+                              )
+                              .join("")}
+                        </div>
+                        <button onclick="resetMarketplaceFilters()"
+                            class="text-xs font-extrabold text-[#1F6A43] hover:underline flex items-center gap-1">
+                            <span>Xem tất cả (${state.sessions.length} lô)</span> <span>→</span>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <h2 class="text-2xl font-black text-[#143D28]">Lô hàng đang đấu giá</h2>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <select onchange="state.sortBy=this.value; render()" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-700 focus:border-[#1F6A43] focus:outline-none">
+                                <option value="ENDING_SOON" ${state.sortBy === "ENDING_SOON" ? "selected" : ""}>Sắp kết thúc</option>
+                                <option value="WEIGHT_DESC" ${state.sortBy === "WEIGHT_DESC" ? "selected" : ""}>Sản lượng lớn</option>
+                            </select>
+                            <select onchange="state.weightFilter=this.value; render()" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-700 focus:border-[#1F6A43] focus:outline-none">
+                                <option value="ALL" ${state.weightFilter === "ALL" ? "selected" : ""}>Khối lượng</option>
+                                <option value="UNDER_800" ${state.weightFilter === "UNDER_800" ? "selected" : ""}>500 – 800 kg</option>
+                                <option value="OVER_800" ${state.weightFilter === "OVER_800" ? "selected" : ""}>Trên 800 kg</option>
+                            </select>
+                            <select onchange="state.sortBy=this.value; render()" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-700 focus:border-[#1F6A43] focus:outline-none">
+                                <option value="ENDING_SOON" ${state.sortBy === "ENDING_SOON" ? "selected" : ""}>Sắp xếp: Kết thúc sớm nhất</option>
+                                <option value="PRICE_ASC" ${state.sortBy === "PRICE_ASC" ? "selected" : ""}>Sắp xếp: Giá thấp đến cao</option>
+                                <option value="PRICE_DESC" ${state.sortBy === "PRICE_DESC" ? "selected" : ""}>Sắp xếp: Giá cao đến thấp</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    ${
+                      filteredLots.length === 0
+                        ? `
+                        <div class="bg-white rounded-[24px] border border-dashed border-stone-300 p-12 text-center space-y-3">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#1F6A43] flex items-center justify-center mx-auto font-black text-xl">
+                                +
+                            </div>
+                            <h3 class="text-base font-extrabold text-[#143D28]">Hiện chưa có lô nông sản nào đang mở trên sàn</h3>
+                            <p class="text-xs text-stone-500 max-w-md mx-auto leading-relaxed">
+                                ${
+                                  state.pendingReviewLots.length > 0
+                                    ? `Hiện đang có <b>${state.pendingReviewLots.length} lô nông sản mới</b> trong Hàng đợi Hậu kiểm định. Hãy đăng nhập tài khoản Admin <b>Nguyễn Chí Nghĩa (0917776313)</b> để duyệt mở phiên!`
+                                    : `Hãy đăng nhập và tải ảnh lô nông sản mới lên để hệ thống AI kiểm định và mở phiên đấu giá.`
+                                }
+                            </p>
+                            <div class="pt-2">
+                                <button onclick="handleSellButton()" class="px-6 py-2.5 rounded-xl btn-agro text-xs font-extrabold">
+                                    + Đăng bán lô nông sản mới
+                                </button>
+                            </div>
+                        </div>
+                    `
+                        : `
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-1">
+                            ${filteredLots
+                              .map((s, idx) => {
+                                const meta = getCropMeta(
+                                  s.cropName,
+                                  s.sessionId,
+                                  s.lotId,
+                                  s.uploadedImages,
+                                  s.customOrigin,
+                                );
+                                const unitPrice = getUnitPricePerKg(s);
+                                const originText =
+                                  s.originOverride || meta.origin;
+                                const isSettled = s.status === "Settled";
+                                const hasImg =
+                                  meta.images && meta.images.length > 0;
+                                const delayClass =
+                                  idx % 3 === 1
+                                    ? "delay-100"
+                                    : idx % 3 === 2
+                                      ? "delay-200"
+                                      : "";
+
+                                return `
+                                <article class="reveal-on-scroll ${delayClass} lot-card group bg-white rounded-[22px] border border-[#DCE3D7] overflow-hidden flex flex-col">
+                                    <div class="relative h-52 bg-stone-100 overflow-hidden flex items-center justify-center">
+                                        ${
+                                          hasImg
+                                            ? `<img src="${meta.images[0]}" alt="${s.cropName}" class="w-full h-full object-cover drimage-zoom">`
+                                            : `<span class="text-xs text-stone-400 font-semibold">Lô hàng ${s.cropName}</span>`
+                                        }
+
+                                        <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-lg text-xs font-bold text-white shadow-xs ${isSettled ? "bg-stone-700" : "bg-[#1F6A43]"}">
+                                            ${isSettled ? "Đã chốt phiên" : "Đang đấu giá"}
+                                        </span>
+
+                                        <span class="absolute bottom-3 left-3.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${meta.seasonBadgeClass} shadow-2xs">
+                                            ● ${meta.seasonStatus}
+                                        </span>
+
+                                        <button onclick="toggleSaveLot('${s.sessionId}')" title="Lưu lô hàng"
+                                            class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/95 hover:bg-white flex items-center justify-center text-stone-700 shadow-xs transition">
+                                            ${state.savedLotIds.includes(s.sessionId) ? "💚" : "♡"}
+                                        </button>
+
+                                        <div class="ai-hud-slide absolute inset-x-0 bottom-0 p-3 bg-[#143D28]/95 backdrop-blur-md text-white text-[11px] flex items-center justify-between">
+                                            <span class="font-semibold text-emerald-300">🤖 Hộ chiếu AI: ${s.aiGrade === "GradeA_Premium" ? "Hạng A" : "Hạng B"} (${s.aiConfidenceScore}%)</span>
+                                            <span class="font-mono">❄️ Lạnh ${meta.coldTemp}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                                        <div>
+                                            <div class="flex items-center justify-between gap-2">
+                                                <h3 class="text-lg font-extrabold text-[#143D28] group-hover:text-[#1F6A43] transition">${s.cropName}</h3>
+                                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-50 text-[#1F6A43] border border-emerald-200">
+                                                    AI Loại ${s.aiGrade === "GradeA_Premium" ? "A" : "B"}
+                                                </span>
+                                            </div>
+                                            <p class="text-xs text-stone-600 mt-1.5 flex items-center gap-1.5">
+                                                <span>📍</span> <span>Vùng trồng: <b>${originText}</b></span>
+                                            </p>
+                                            <p class="text-xs text-stone-600 mt-1 flex items-center gap-1.5">
+                                                <span>📦</span> <span>${formatNumber(s.estimatedWeightKg)} kg • Nhận trong 24h</span>
+                                            </p>
+                                        </div>
+
+                                        <div class="pt-3.5 border-t border-stone-100 flex items-end justify-between">
+                                            <div>
+                                                <span class="text-[11px] text-stone-500 block">Giá hiện tại</span>
+                                                <span class="text-2xl font-black text-[#1F6A43]">${formatNumber(unitPrice)} đ/kg</span>
+                                            </div>
+                                            <div class="text-right">
+                                                <span class="text-xs font-bold text-rose-700 flex items-center justify-end gap-1">
+                                                    <span>🕒</span>
+                                                    <span class="countdown-timer" data-endtime="${s.endTimeUtc}" data-status="${s.status}">
+                                                        Còn 00:45:00
+                                                    </span>
+                                                </span>
+                                                <span class="text-[11px] text-stone-500 block mt-0.5">${s.bidCount || 1} lượt trả giá</span>
+                                            </div>
+                                        </div>
+
+                                        <button onclick="navigate('detail', '${s.sessionId}')"
+                                            class="w-full py-2.5 rounded-xl btn-outline-agro text-xs font-extrabold">
+                                            Xem lô hàng
+                                        </button>
+                                    </div>
+                                </article>`;
+                              })
+                              .join("")}
+                        </div>
+                    `
+                    }
+                </section>
+
+                <!-- KHỐI 3: ĐIỀU GÌ TẠO NÊN SỰ KHÁC BIỆT? -->
+                <section class="reveal-on-scroll bg-white rounded-[28px] border border-[#DCE3D7] p-7 md:p-10 space-y-6 shadow-2xs">
+                    <div class="max-w-2xl space-y-1.5">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#80A132]">Giá trị cốt lõi của đề tài</span>
+                        <h2 class="text-2xl md:text-3xl font-black text-[#143D28]">
+                            Điều gì tạo nên sự khác biệt của AgroBid AI?
+                        </h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="p-6 rounded-2xl bg-[#F7F8F3] border border-[#DCE3D7] space-y-3 hover:border-[#1F6A43] transition">
+                            <div class="w-11 h-11 rounded-2xl bg-[#1F6A43] text-white flex items-center justify-center text-lg font-black shadow-xs">
+                                01
+                            </div>
+                            <h3 class="text-base font-extrabold text-[#143D28]">Kiểm định AI & Tươi nguyên từ vườn</h3>
+                            <p class="text-xs text-stone-600 leading-relaxed">
+                                Mỗi lô Sầu riêng Ri6, Xoài cát Hòa Lộc, Bưởi da xanh, Cam sành và Dưa hấu đều được sàng lọc quả hư bằng AI kết hợp Hậu kiểm định trước khi cấp Hộ chiếu chất lượng (BR-01).
+                            </p>
+                        </div>
+
+                        <div class="p-6 rounded-2xl bg-[#F7F8F3] border border-[#DCE3D7] space-y-3 hover:border-[#1F6A43] transition">
+                            <div class="w-11 h-11 rounded-2xl bg-[#1F6A43] text-white flex items-center justify-center text-lg font-black shadow-xs">
+                                02
+                            </div>
+                            <h3 class="text-base font-extrabold text-[#143D28]">Vì nhà vườn & Thương lái minh bạch</h3>
+                            <p class="text-xs text-stone-600 leading-relaxed">
+                                Cơ chế đấu giá thời gian thực qua SignalR kèm quy tắc gia hạn giây cuối (Soft-Close BR-04) và bảo lãnh cọc 10% nguyên tử trong Ví tạm giữ Escrow (BR-02).
+                            </p>
+                        </div>
+
+                        <div class="p-6 rounded-2xl bg-[#F7F8F3] border border-[#DCE3D7] space-y-3 hover:border-[#1F6A43] transition">
+                            <div class="w-11 h-11 rounded-2xl bg-[#1F6A43] text-white flex items-center justify-center text-lg font-black shadow-xs">
+                                03
+                            </div>
+                            <h3 class="text-base font-extrabold text-[#143D28]">Chuỗi cung ứng lạnh bền vững</h3>
+                            <p class="text-xs text-stone-600 leading-relaxed">
+                                Ghép tuyến xe tải lạnh VRP duy trì nhiệt độ chuẩn 11.5°C – 14°C và đối soát biên bản bàn giao mã QR hai chiều ngay tại vườn (BR-05, BR-06).
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- KHỐI 4: BỘ ĐẾM SỐ LIỆU ĐỘNG KEY-VALUE -->
+                <section class="reveal-on-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="belorta-stat-card p-6 flex flex-col justify-between">
+                        <span class="text-xs font-bold text-stone-500 uppercase">Lô hàng đang mở đấu giá</span>
+                        <div class="my-2">
+                            <span class="belorta-counter text-3xl md:text-4xl font-black text-[#1F6A43]" data-prefix="" data-target="${state.sessions.length}" data-suffix=" lô">${state.sessions.length} lô</span>
+                        </div>
+                        <span class="text-xs text-stone-600">Đồng bộ trực tiếp từ CSDL SQL Server</span>
+                    </div>
+
+                    <div class="belorta-stat-card p-6 flex flex-col justify-between">
+                        <span class="text-xs font-bold text-stone-500 uppercase">Nông sản chủ lực ĐBSCL</span>
+                        <div class="my-2">
+                            <span class="belorta-counter text-3xl md:text-4xl font-black text-[#1F6A43]" data-prefix="" data-target="5" data-suffix=" giống">5 giống</span>
+                        </div>
+                        <span class="text-xs text-stone-600">Sầu riêng Ri6, Xoài, Bưởi, Cam sành, Dưa hấu</span>
+                    </div>
+
+                    <div class="belorta-stat-card p-6 flex flex-col justify-between">
+                        <span class="text-xs font-bold text-stone-500 uppercase">Bảo lãnh cọc Ví Escrow</span>
+                        <div class="my-2">
+                            <span class="belorta-counter text-3xl md:text-4xl font-black text-[#1F6A43]" data-prefix="" data-target="10" data-suffix="%">10%</span>
+                        </div>
+                        <span class="text-xs text-stone-600">Khóa & hoàn cọc nguyên tử tự động (BR-02)</span>
+                    </div>
+
+                    <div class="belorta-stat-card p-6 flex flex-col justify-between">
+                        <span class="text-xs font-bold text-stone-500 uppercase">Tốc độ đồng bộ SignalR</span>
+                        <div class="my-2">
+                            <span class="belorta-counter text-3xl md:text-4xl font-black text-[#1F6A43]" data-prefix="< " data-target="100" data-suffix=" ms">< 100 ms</span>
+                        </div>
+                        <span class="text-xs text-stone-600">Gia hạn +30s khi đặt giá 15s cuối (BR-04)</span>
+                    </div>
+                </section>
+
+                <!-- KHỐI 5: ĐĂNG NHU CẦU THU MUA -->
+                <section class="reveal-on-scroll bg-white rounded-[24px] border border-[#DCE3D7] p-6 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#1F6A43] text-xl">
+                            🛒
+                        </div>
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#143D28]">Chưa tìm được lô phù hợp?</h3>
+                            <p class="text-xs text-stone-600 mt-0.5">Gửi loại nông sản, khối lượng và nơi nhận để nhà vườn báo giá trực tiếp.</p>
+                        </div>
+                    </div>
+                    <button onclick="openBuyingRequestDialog()" class="px-6 py-3 rounded-xl btn-agro text-xs font-extrabold">
+                        Đăng nhu cầu thu mua
+                    </button>
+                </section>
+            </div>`;
+      }
+
+      function executeMarketSearch() {
+        state.searchKeyword =
+          document.getElementById("homeSearchInput")?.value.trim() || "";
+        state.regionFilter =
+          document.getElementById("homeRegionSelect")?.value || "ALL";
+        render();
+      }
+
+      function resetMarketplaceFilters() {
+        state.categoryFilter = "Tất cả";
+        state.searchKeyword = "";
+        state.regionFilter = "ALL";
+        state.weightFilter = "ALL";
+        state.receiveDateFilter = "ALL";
+        state.sortBy = "ENDING_SOON";
+        render();
+      }
+
+      function toggleSaveLot(sessionId) {
+        if (state.savedLotIds.includes(sessionId)) {
+          state.savedLotIds = state.savedLotIds.filter(
+            (id) => id !== sessionId,
+          );
+          showToast("Đã bỏ lưu lô hàng.");
+        } else {
+          state.savedLotIds.push(sessionId);
+          showToast("Đã lưu lô hàng vào danh sách theo dõi.");
+        }
+        render();
+      }
+
+      function openBuyingRequestDialog() {
+        const modal = document.getElementById("appModal");
+        document.getElementById("appModalBody").innerHTML = `
+                <div class="flex items-center justify-between pb-3 border-b border-stone-200">
+                    <h3 class="text-base font-extrabold text-stone-900">🛒 Đăng nhu cầu thu mua nông sản ĐBSCL</h3>
+                    <button onclick="closeModal()" class="text-stone-500 font-bold">✕</button>
+                </div>
+                <form onsubmit="event.preventDefault(); closeModal(); showToast('✅ Đã gửi yêu cầu thu mua tới các Nhà vườn & Hợp tác xã ĐBSCL!')" class="space-y-3.5 pt-4 text-xs">
+                    <div>
+                        <label class="font-bold block mb-1">Chọn mặt hàng cần thu mua</label>
+                        <select class="w-full px-3 py-2.5 rounded-lg border border-stone-300 bg-white font-semibold">
+                            <option>Sầu riêng Ri6 (Cai Lậy / Phong Điền)</option>
+                            <option>Xoài cát Hòa Lộc (Cao Lãnh)</option>
+                            <option>Bưởi da xanh (Chợ Lách)</option>
+                            <option>Cam sành Trà Ôn (Vĩnh Long)</option>
+                            <option>Dưa hấu không hạt (Long Mỹ)</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="font-bold block mb-1">Khối lượng cần mua (kg)</label>
+                            <input type="number" required value="1000" min="100" step="100" class="w-full px-3 py-2 rounded-lg border border-stone-300 font-bold">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Điểm nhận hàng</label>
+                            <input type="text" required value="TP. Cần Thơ / Tiền Giang" class="w-full px-3 py-2 rounded-lg border border-stone-300">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-lg btn-agro font-bold text-sm">Gửi yêu cầu báo giá</button>
+                </form>`;
+        modal.classList.remove("hidden");
+      }
+
+      function renderLotDetailPage() {
+        const session =
+          state.sessions.find((s) => s.sessionId === state.selectedSessionId) ||
+          state.sessions[0];
+
+        if (!session) {
+          return `
+            <div class="bg-white rounded-2xl border border-stone-200 p-10 text-center space-y-3">
+                <h2 class="text-lg font-extrabold text-stone-900">Hiện chưa có lô hàng nào được chọn</h2>
+                <button onclick="navigate('market')" class="px-4 py-2 rounded-xl btn-agro text-xs font-bold">← Về Chợ nông sản</button>
+            </div>`;
+        }
+
+        const meta = getCropMeta(
+          session.cropName,
+          session.sessionId,
+          session.lotId,
+          session.uploadedImages,
+          session.customOrigin,
+        );
+        const weight = session.estimatedWeightKg || 1000;
+        const currentUnitPrice = getUnitPricePerKg(session);
+        const stepUnitPrice = getStepPricePerKg(session);
+        const suggestedNextUnitPrice = currentUnitPrice + stepUnitPrice;
+        const expectedTotalMoney = suggestedNextUnitPrice * weight;
+        const expectedDeposit10 = Math.ceil(expectedTotalMoney * 0.1);
+        const lotCode = "AG-" + session.sessionId.substring(0, 4).toUpperCase();
+        const hasImg = meta.images && meta.images.length > 0;
+
+        return `
+            <div class="space-y-6">
+                <div class="text-xs text-stone-500 flex items-center gap-1.5">
+                    <a href="javascript:void(0)" onclick="navigate('market')" class="hover:underline text-[#1F6A43] font-medium">Chợ nông sản</a>
+                    <span>/</span>
+                    <span>${meta.category}</span>
+                    <span>/</span>
+                    <span class="text-stone-700 font-semibold">Lô ${lotCode}</span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <h1 class="text-2xl md:text-3xl font-extrabold text-stone-900">
+                            ${session.cropName} – lô ${formatNumber(weight)} kg
+                        </h1>
+                        <button onclick="toggleSaveLot('${session.sessionId}')"
+                            class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 flex items-center gap-1.5">
+                            <span>🔖</span> <span>${state.savedLotIds.includes(session.sessionId) ? "Đã lưu lô hàng" : "Lưu lô hàng"}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-5 space-y-3">
+                        <div class="rounded-2xl overflow-hidden border border-stone-200 bg-white h-80 relative flex items-center justify-center">
+                            ${
+                              hasImg
+                                ? `<img src="${meta.images[state.activeImageIdx] || meta.images[0]}"
+                                       alt="${session.cropName}" class="w-full h-full object-cover">`
+                                : `<span class="text-xs text-stone-400">Chưa có hình ảnh đính kèm</span>`
+                            }
+                        </div>
+                        ${
+                          hasImg && meta.images.length > 1
+                            ? `<div class="grid grid-cols-4 gap-2.5">
+                                ${meta.images
+                                  .map(
+                                    (imgUrl, idx) => `
+                                    <button onclick="state.activeImageIdx=${idx}; render()"
+                                        class="rounded-xl overflow-hidden border-2 ${state.activeImageIdx === idx ? "border-[#1F6A43]" : "border-stone-200"} h-20">
+                                        <img src="${imgUrl}" class="w-full h-full object-cover">
+                                    </button>
+                                `,
+                                  )
+                                  .join("")}
+                              </div>`
+                            : ""
+                        }
+                    </div>
+
+                    <div class="lg:col-span-4 space-y-4">
+                        <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
+                            <h3 class="text-base font-extrabold text-stone-900">Thông tin lô hàng</h3>
+                            <div class="text-xs space-y-2.5 divide-y divide-stone-100">
+                                <div class="flex justify-between pt-1"><span class="text-stone-500">Vùng trồng:</span><strong class="text-stone-800">${session.originOverride || meta.origin}</strong></div>
+                                <div class="flex justify-between pt-2"><span class="text-stone-500">Khối lượng dự kiến:</span><strong class="text-stone-800">${formatNumber(weight)} kg</strong></div>
+                                <div class="flex justify-between pt-2"><span class="text-stone-500">Cỡ trái / Quy cách:</span><strong class="text-stone-800">${meta.sizeSpec}</strong></div>
+                                <div class="flex justify-between pt-2"><span class="text-stone-500">Nhận hàng:</span><strong class="text-stone-800">${meta.receiveWindow}</strong></div>
+                                <div class="flex justify-between pt-2"><span class="text-stone-500">Đóng gói & Bảo quản:</span><strong class="text-[#1F6A43]">${meta.packSpec} (${meta.coldTemp})</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-2">
+                            <h3 class="text-sm font-extrabold text-stone-900">Đánh giá qua ảnh (BR-01)</h3>
+                            <p class="text-xs font-bold text-[#1F6A43]">
+                                Ngoại quan: ${session.aiGrade === "GradeA_Premium" ? "Loại A (Đạt chuẩn cao)" : "Loại B (Tiêu chuẩn)"} – Độ tin cậy: ${session.aiConfidenceScore}%
+                            </p>
+                            <p class="text-[11px] text-stone-600">
+                                ✓ Đã được Quản trị viên hậu kiểm và phê duyệt mở phiên.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-3 bg-white rounded-2xl border-2 border-[#1F6A43]/80 p-5 space-y-4 shadow-sm">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-xs text-stone-500 block">Giá cao nhất hiện tại</span>
+                                <span class="text-2xl font-extrabold text-[#1F6A43]">${formatNumber(currentUnitPrice)} đ/kg</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="inline-block px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 countdown-timer"
+                                      data-endtime="${session.endTimeUtc}" data-status="${session.status}">
+                                    Còn 00:45:00
+                                </span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-stone-800 mb-1.5">Giá bạn muốn trả</label>
+                            <div class="flex items-center rounded-lg border border-stone-300 overflow-hidden focus-within:border-[#1F6A43]">
+                                <input type="number" id="bidUnitPriceInput" value="${suggestedNextUnitPrice}" min="${suggestedNextUnitPrice}" step="${stepUnitPrice}"
+                                    oninput="updateBidCalculationPreview(${weight})"
+                                    class="w-full px-3 py-2 text-base font-extrabold text-stone-900 focus:outline-none">
+                                <span class="bg-stone-100 px-3 py-2 text-xs font-bold text-stone-600 border-l border-stone-300">đ/kg</span>
+                            </div>
+                            <span class="text-[11px] text-stone-500 block mt-1">
+                                Bước giá tối thiểu: ${formatNumber(stepUnitPrice)} đ/kg
+                            </span>
+                        </div>
+
+                        <div class="pt-3 border-t border-stone-200 text-xs space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-stone-600">Tiền hàng dự kiến:</span>
+                                <strong id="previewTotalLotMoney" class="text-stone-900">${formatVnd(expectedTotalMoney)}</strong>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-stone-600">Cọc tham gia (10%):</span>
+                                <strong id="previewDeposit10Money" class="text-[#1F6A43]">${formatVnd(expectedDeposit10)}</strong>
+                            </div>
+                        </div>
+
+                        <button onclick="submitBuyerBid('${session.sessionId}', ${weight})"
+                            class="w-full py-3 rounded-lg btn-agro text-xs font-extrabold shadow-sm">
+                            Kiểm tra & xác nhận giá
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+      }
+
+      function updateBidCalculationPreview(weight) {
+        const unitVal = parseFloat(
+          document.getElementById("bidUnitPriceInput")?.value || 0,
+        );
+        const totalVal = Math.round(unitVal * weight);
+        const dep10 = Math.ceil(totalVal * 0.1);
+        const totalEl = document.getElementById("previewTotalLotMoney");
+        const depEl = document.getElementById("previewDeposit10Money");
+        if (totalEl) totalEl.textContent = formatVnd(totalVal);
+        if (depEl) depEl.textContent = formatVnd(dep10);
+      }
+
+      async function submitBuyerBid(sessionId, weight) {
+        if (!state.currentUser) {
+          showToast("Vui lòng đăng nhập tài khoản Thu mua để đặt giá lô hàng.");
+          navigate("login");
+          return;
+        }
+        if (state.currentUser.role === "Farmer") {
+          showToast(
+            "⚠️ Quy tắc FAR-07: Nhà vườn chỉ theo dõi giá, không được tự đặt giá vào phiên.",
+          );
+          return;
+        }
+
+        const unitVal = parseFloat(
+          document.getElementById("bidUnitPriceInput")?.value || 0,
+        );
+        const totalBidAmount = Math.round(unitVal * weight);
+
+        try {
+          const res = await fetch(
+            `${API_BASE}/api/v1/sessions/${sessionId}/bids`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                buyerId: state.currentUser.id,
+                bidAmount: totalBidAmount,
+                role: state.currentUser.role,
+              }),
+            },
+          );
+          const data = await res.json();
+          if (!res.ok) {
+            showToast("⚠️ " + (data.error || "Không thể đặt giá"));
+            return;
+          }
+          showToast(`✅ ${data.message}`);
+          await syncFromBackend();
+        } catch {
+          showToast("⚠️ Không kết nối được máy chủ cổng 5278.");
+        }
+      }
+
+      function renderRoleWorkspacePage() {
+        if (!state.currentUser) return renderLoginPage();
+        const role = state.currentUser.role;
+
+        if (role === "Admin") {
+          return `
+            <div class="space-y-6">
+                <!-- 1. Hàng đợi Hậu kiểm định AI -->
+                <div class="bg-white rounded-2xl border border-stone-200 p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 text-xs font-bold">Quản trị viên: ${state.currentUser.fullName} (${state.currentUser.phoneNumber})</span>
+                            <h2 class="text-xl font-extrabold text-stone-900 mt-1">🛡️ Hàng Đợi Hậu Kiểm Định Lô Nông Sản (${state.pendingReviewLots.length})</h2>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="navigate('prices')" class="px-3.5 py-2 rounded-lg bg-emerald-50 text-[#1F6A43] border border-emerald-200 text-xs font-bold">✏️ Quản lý Giá tham khảo</button>
+                            <button onclick="syncFromBackend()" class="px-3.5 py-2 rounded-lg border border-stone-300 text-xs font-bold">↻ Làm mới</button>
+                        </div>
+                    </div>
+                    ${
+                      state.pendingReviewLots.length === 0
+                        ? `<div class="p-8 rounded-xl bg-stone-50 border border-stone-200 text-center text-xs text-stone-500">Hiện không có lô hàng nào trong hàng đợi hậu kiểm.</div>`
+                        : `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${state.pendingReviewLots
+                              .map((item) => {
+                                const imgs =
+                                  (item.uploadedImages &&
+                                  item.uploadedImages.length > 0
+                                    ? item.uploadedImages
+                                    : null) ||
+                                  state.customUploadedImages[item.lotId] ||
+                                  [];
+                                return `
+                                <div class="p-5 rounded-xl bg-amber-50/40 border border-amber-200 space-y-3">
+                                    <div class="flex gap-3.5 items-start">
+                                        <div class="w-24 h-24 rounded-xl overflow-hidden bg-white border border-stone-200 shrink-0 flex items-center justify-center">
+                                            ${
+                                              imgs.length > 0
+                                                ? `<img src="${imgs[0]}" class="w-full h-full object-cover">`
+                                                : `<span class="text-[10px] text-stone-400">Chưa có ảnh</span>`
+                                            }
+                                        </div>
+                                        <div class="space-y-1 flex-1">
+                                            <span class="px-2 py-0.5 rounded bg-emerald-200 text-[#143D28] text-[11px] font-extrabold">
+                                                AI: ${item.assignedGrade === "GradeA_Premium" ? "Loại A" : "Loại B"} (${item.confidenceScore}%)
+                                            </span>
+                                            <h3 class="text-base font-extrabold text-stone-900 pt-1">${item.cropName} – ${formatNumber(item.estimatedWeightKg)} kg</h3>
+                                            <p class="text-xs text-stone-600">Giá sàn đề xuất: <b class="text-[#1F6A43]">${formatVnd(item.suggestedFloorPrice)}</b></p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2 pt-2">
+                                        <button onclick="adminApproveLot('${item.lotId}')" class="flex-1 py-2.5 rounded-lg btn-agro text-xs font-bold">✓ Phê duyệt & Đưa lên Chợ nông sản</button>
+                                        <button onclick="adminRejectLot('${item.lotId}')" class="py-2.5 px-3 rounded-lg bg-rose-100 text-rose-800 text-xs font-bold">✕ Từ chối</button>
+                                    </div>
+                                </div>`;
+                              })
+                              .join("")}
+                          </div>`
+                    }
+                </div>
+
+                <!-- 2. Trung tâm Giải đáp Thắc mắc & Chat Trực tiếp với Khách hàng -->
+                ${renderAdminLiveSupportSection()}
+            </div>`;
+        }
+
+        if (role === "Logistics") {
+          return `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-stone-200 p-6 space-y-4">
+                        <h2 class="text-lg font-extrabold text-stone-900">🚛 Bản đồ Ghép Tuyến Xe Tải Lạnh VRP</h2>
+                        <div id="vrpMap"></div>
+                    </div>
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 p-6 space-y-4">
+                        <h3 class="text-base font-extrabold text-stone-900">📲 Đối soát Mã QR Bàn giao tại vườn (BR-06)</h3>
+                        <div class="space-y-3">
+                            ${
+                              state.sessions.length === 0
+                                ? `<p class="text-xs text-stone-400">Chưa có lô hàng nào cần thu gom.</p>`
+                                : state.sessions
+                                    .map(
+                                      (s) => `
+                                    <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
+                                        <div class="flex justify-between text-xs font-bold">
+                                            <span>${s.cropName} (${formatNumber(s.estimatedWeightKg)} kg)</span>
+                                            <span class="text-[#1F6A43]">${formatVnd(s.currentHighestBid)}</span>
+                                        </div>
+                                        <button onclick="executeQrSettlement('${s.sessionId}', 'STANDARD_ACCEPT')" class="w-full py-2 px-3 rounded-lg btn-agro text-[11px] font-bold">
+                                            ✓ Hàng chuẩn Hộ chiếu AI → Giải ngân
+                                        </button>
+                                    </div>`,
+                                    )
+                                    .join("")
+                            }
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        const summary = state.batchAiSummary;
+        return `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-stone-200 p-6 space-y-4">
+                    <h2 class="text-xl font-extrabold text-stone-900">📸 Đăng Bán Lô Nông Sản Mới & Tải Hình Ảnh Thực Tế</h2>
+                    <form onsubmit="createNewLotOnMarket(event)" class="space-y-4 text-xs">
+                        <div class="p-5 rounded-2xl border-2 border-dashed border-[#86A393] bg-[#F7F8F3] text-center space-y-2">
+                            <label class="cursor-pointer block">
+                                <span class="text-sm font-extrabold text-[#1F6A43] underline">
+                                    ${state.isAnalyzingBatch ? "Đang phân tích hình ảnh..." : "Chọn 1 hoặc nhiều ảnh lô nông sản từ máy tính"}
+                                </span>
+                                <input type="file" accept="image/*" multiple onchange="handleMultiImageUpload(this)" class="hidden">
+                            </label>
+                            ${
+                              state.uploadedBatchFiles.length > 0
+                                ? `<div class="flex flex-wrap gap-2 justify-center pt-2">
+                                    ${state.uploadedBatchFiles
+                                      .map(
+                                        (f) =>
+                                          `<img src="${f.dataUrl}" class="w-16 h-16 rounded-lg object-cover border border-stone-300">`,
+                                      )
+                                      .join("")}
+                                  </div>`
+                                : ""
+                            }
+                        </div>
+
+                        ${
+                          summary
+                            ? `<div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+                                <div class="font-extrabold text-[#143D28]">🤖 Kết quả kiểm định AI: ${summary.detectedCropFullName} (${summary.confidenceScore}%)</div>
+                                <div class="text-[11px] text-stone-600">${summary.explanation}</div>
+                              </div>`
+                            : ""
+                        }
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="font-bold block mb-1">Nông sản (5 loại chủ lực)</label>
+                                <select id="wsAutoCropSelect" onchange="manualOverrideDetectedCrop(this.value)" class="w-full px-3 py-2.5 rounded-lg border border-stone-300 bg-white text-sm font-bold text-[#1F6A43]">
+                                    ${Object.entries(MEKONG_CROPS)
+                                      .map(
+                                        ([k, v]) =>
+                                          `<option value="${k}" ${summary && summary.dominantCropKey === k ? "selected" : ""}>${v.fullName}</option>`,
+                                      )
+                                      .join("")}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="font-bold block mb-1">Vùng trồng</label>
+                                <input type="text" id="wsOriginInput" value="${summary ? summary.suggestedOrigin : "Cai Lậy, Tiền Giang"}" required class="w-full px-3 py-2.5 rounded-lg border border-stone-300 text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label class="font-bold block mb-1">Sản lượng (kg)</label>
+                                <input type="number" id="wsWeightInput" value="1000" min="100" step="100" required class="w-full px-3 py-2.5 rounded-lg border border-stone-300 text-sm font-bold">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 rounded-xl btn-agro text-sm font-extrabold">
+                            Gửi Hồ Sơ & Hình Ảnh Sang Hàng Đợi Hậu Kiểm Định
+                        </button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 p-6 space-y-3">
+                    <h3 class="text-base font-extrabold text-stone-900">⏳ Hàng đợi Chờ Admin Hậu kiểm (${state.pendingReviewLots.length})</h3>
+                    ${
+                      state.pendingReviewLots.length === 0
+                        ? `<p class="text-xs text-stone-400">Chưa có lô hàng nào đang chờ hậu kiểm.</p>`
+                        : state.pendingReviewLots
+                            .map((p) => {
+                              const imgs =
+                                (p.uploadedImages && p.uploadedImages.length > 0
+                                  ? p.uploadedImages
+                                  : null) ||
+                                state.customUploadedImages[p.lotId] ||
+                                [];
+                              return `
+                              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2 text-xs">
+                                  <div class="flex items-center gap-2.5">
+                                      ${
+                                        imgs.length > 0
+                                          ? `<img src="${imgs[0]}" class="w-11 h-11 rounded-lg object-cover border border-stone-300">`
+                                          : ""
+                                      }
+                                      <div>
+                                          <b>${p.cropName} (${formatNumber(p.estimatedWeightKg)} kg)</b>
+                                          <span class="block text-[11px] text-stone-500">AI: ${p.confidenceScore}% • Chờ Admin duyệt</span>
+                                      </div>
+                                  </div>
+                                  ${
+                                    state.currentUser?.role === "Admin"
+                                      ? `<button onclick="adminApproveLot('${p.lotId}')" class="px-2.5 py-1.5 rounded bg-[#1F6A43] text-white font-bold">Duyệt →</button>`
+                                      : `<span class="text-[11px] font-bold text-amber-800">Chờ Admin</span>`
+                                  }
+                              </div>`;
+                            })
+                            .join("")
+                    }
+                </div>
+            </div>`;
+      }
+
+      function manualOverrideDetectedCrop(newCropKey) {
+        if (!MEKONG_CROPS[newCropKey]) return;
+        const meta = MEKONG_CROPS[newCropKey];
+        if (state.batchAiSummary) {
+          state.batchAiSummary.dominantCropKey = newCropKey;
+          state.batchAiSummary.detectedCropFullName = meta.fullName;
+          state.batchAiSummary.suggestedOrigin =
+            meta.origin + ", " + meta.province;
+        }
+        const origInput = document.getElementById("wsOriginInput");
+        if (origInput) origInput.value = meta.origin + ", " + meta.province;
+      }
+
+      async function handleMultiImageUpload(input) {
+        if (!input.files || input.files.length === 0) return;
+        state.isAnalyzingBatch = true;
+        state.uploadedBatchFiles = [];
+        render();
+
+        const filesArray = Array.from(input.files);
+        const payloads = [];
+        try {
+          for (let idx = 0; idx < filesArray.length; idx++) {
+            const file = filesArray[idx];
+            const dataUrl = await new Promise((resolve) => {
+              const reader = new FileReader();
+              reader.onload = (ev) => resolve(ev.target.result);
+              reader.readAsDataURL(file);
+            });
+            const imgObj = await new Promise((resolve) => {
+              const im = new Image();
+              im.onload = () => resolve(im);
+              im.src = dataUrl;
+            });
+            state.uploadedBatchFiles.push({ dataUrl, fileName: file.name });
+            payloads.push(packImageToHybridPayload(imgObj, file.name, dataUrl));
+          }
+          const res = await fetch(`${API_BASE}/api/v1/sessions/inspect-batch`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              images: payloads,
+              geminiApiKey: state.geminiApiKey,
+            }),
+          });
+          if (res.ok) state.batchAiSummary = await res.json();
+        } catch {}
+        state.isAnalyzingBatch = false;
+        render();
+      }
+
+      async function createNewLotOnMarket(e) {
+        e.preventDefault();
+        if (state.uploadedBatchFiles.length === 0) {
+          showToast("⚠️ Vui lòng chọn ít nhất 1 bức ảnh nông sản từ máy tính!");
+          return;
+        }
+        if (
+          state.batchAiSummary &&
+          state.batchAiSummary.routingStatus === "REJECTED"
+        ) {
+          showToast(
+            "❌ Lô hàng không đạt chuẩn kiểm định AI (< 50%), không thể gửi hậu kiểm!",
+          );
+          return;
+        }
+
+        const selectEl = document.getElementById("wsAutoCropSelect");
+        const selectedKey = selectEl ? selectEl.value : "sầu riêng";
+        const cropName =
+          state.batchAiSummary?.detectedCropFullName ||
+          MEKONG_CROPS[selectedKey].fullName;
+        const customOrigin =
+          document.getElementById("wsOriginInput")?.value.trim() ||
+          MEKONG_CROPS[selectedKey].origin;
+        const weight = parseFloat(
+          document.getElementById("wsWeightInput").value,
+        );
+        const conf = state.batchAiSummary?.confidenceScore || 92.0;
+        const allImageUrls = state.uploadedBatchFiles.map((x) => x.dataUrl);
+
+        try {
+          const res = await fetch(
+            `${API_BASE}/api/v1/sessions/create-with-ai`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                farmerId: state.currentUser?.id,
+                cropName,
+                estimatedWeightKg: weight,
+                imageFileName:
+                  state.uploadedBatchFiles[0]?.fileName || "batch.jpg",
+                requiredColdTempCelsius: MEKONG_CROPS[selectedKey].coldTemp,
+                auctionDurationMinutes: 45,
+                measuredConfidence: conf,
+                measuredUniformity:
+                  state.batchAiSummary?.uniformityRatio || 94.0,
+                measuredDefectRate: state.batchAiSummary?.defectRate || 2.0,
+                boundingBoxImageUrl:
+                  state.batchAiSummary?.primaryBoundingBoxImageUrl ||
+                  state.batchAiSummary?.imageReports?.[0]?.boundingBoxImageUrl ||
+                  null,
+                uploadedImages: allImageUrls,
+                customOrigin,
+              }),
+            },
+          );
+          const data = await res.json();
+          if (!res.ok) {
+            showToast("❌ " + (data.error || "Không thể tạo lô hàng"));
+            return;
+          }
+
+          if (data.lotId && allImageUrls.length > 0) {
+            state.customUploadedImages[data.lotId] = allImageUrls;
+            localStorage.setItem(
+              "agrobid_uploaded_imgs",
+              JSON.stringify(state.customUploadedImages),
+            );
+          }
+
+          state.uploadedBatchFiles = [];
+          state.batchAiSummary = null;
+          await syncFromBackend();
+          showToast(
+            `⏳ Đã lưu lô '${cropName}' kèm hình ảnh mới vào Hàng đợi Hậu kiểm định!`,
+          );
+          render();
+        } catch {
+          showToast("⚠️ Không kết nối được Backend C# cổng 5278.");
+        }
+      }
+
+      function renderSeasonAndGuidePage() {
+        return `
+            <div class="space-y-8">
+                <section class="bg-white rounded-2xl border border-[#DCE3D7] p-6 space-y-5">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase text-[#80A132]">Mùa vụ & Hướng dẫn Giao dịch</span>
+                        <h1 class="text-2xl font-extrabold text-[#143D28] mt-0.5">Tiêu Chuẩn 5 Nông Sản Chủ Lực ĐBSCL</h1>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+                        ${Object.values(MEKONG_CROPS)
+                          .map(
+                            (c) => `
+                            <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
+                                <strong class="text-[#1F6A43] block text-sm">${c.fullName}</strong>
+                                <span class="text-[11px] text-stone-500 block">📍 ${c.origin}, ${c.province}</span>
+                                <p class="text-[11px] text-stone-700"><b>Đặc điểm:</b> ${c.identificationGuide}</p>
+                                <p class="text-[11px] text-emerald-800"><b>Đạt chuẩn:</b> ${c.healthySign}</p>
+                            </div>
+                        `,
+                          )
+                          .join("")}
+                    </div>
+                </section>
+            </div>`;
+      }
+
+      function renderLoginPage() {
+        return `
+            <div class="max-w-md mx-auto py-4">
+                <a href="javascript:void(0)" onclick="navigate('market')" class="text-xs font-bold text-[#1F6A43] hover:underline inline-flex items-center gap-1 mb-5">
+                    ← Về chợ nông sản
+                </a>
+                <div class="bg-white rounded-2xl border border-stone-200 p-7 shadow-xs space-y-5">
+                    <div class="text-center space-y-1.5">
+                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-[#1F6A43] text-[11px] font-extrabold uppercase">ĐĂNG NHẬP</span>
+                        <h1 class="text-2xl font-extrabold text-stone-900">Chào mừng bạn trở lại</h1>
+                        <p class="text-xs text-stone-500">Nhập số điện thoại hoặc email và mật khẩu đã đăng ký</p>
+                    </div>
+                    <form onsubmit="submitLoginForm(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-stone-800 mb-1">Số điện thoại hoặc Email</label>
+                            <input type="text" id="loginPhoneInput" required placeholder="VD: 0917776313 hoặc nghia1111646@gmail.com" class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-stone-800 mb-1">Mật khẩu</label>
+                            <input type="password" id="loginPassInput" required placeholder="Nhập mật khẩu" class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 text-sm">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-lg btn-agro text-sm font-bold">Đăng nhập</button>
+                    </form>
+
+                    <div class="pt-3 border-t border-stone-100 space-y-2">
+                        <span class="text-[11px] text-stone-500 font-semibold block text-center">Tài khoản Quản trị viên (Admin):</span>
+                        <button type="button" onclick="fillAdminCredentials()" class="w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-[#143D28] transition">
+                            🛡️ Admin: Nguyễn Chí Nghĩa (0917776313)
+                        </button>
+                    </div>
+
+                    <div class="text-center text-xs text-stone-600 pt-2 border-t border-stone-100">
+                        Chưa có tài khoản Nhà vườn / Thu mua / Vận chuyển? <a href="javascript:void(0)" onclick="navigate('register')" class="font-bold text-[#1F6A43] underline">Đăng ký mới</a>
+                    </div>
+                </div>
+            </div>`;
+      }
+
+      function fillAdminCredentials() {
+        const p = document.getElementById("loginPhoneInput");
+        const pw = document.getElementById("loginPassInput");
+        if (p) p.value = "0917776313";
+        if (pw) pw.value = "180103";
+      }
+
+      function renderRegisterPage() {
+        const roles = [
+          { key: "Farmer", label: "Nhà vườn / HTX" },
+          { key: "Buyer", label: "Thu mua" },
+          { key: "Logistics", label: "Vận chuyển" },
+        ];
+        return `
+            <div class="max-w-lg mx-auto py-4">
+                <a href="javascript:void(0)" onclick="navigate('market')" class="text-xs font-bold text-[#1F6A43] hover:underline inline-flex items-center gap-1 mb-5">← Về chợ nông sản</a>
+                <div class="bg-white rounded-2xl border border-stone-200 p-7 shadow-xs space-y-5">
+                    <div class="text-center space-y-1.5">
+                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-[#1F6A43] text-[11px] font-extrabold uppercase">ĐĂNG KÝ</span>
+                        <h1 class="text-2xl font-extrabold text-stone-900">Tạo tài khoản AgroBid mới</h1>
+                    </div>
+                    <form onsubmit="submitRegisterForm(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-stone-800 mb-2">Bạn muốn tham gia với vai trò nào?</label>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                ${roles
+                                  .map((r) => {
+                                    const active = state.registerRole === r.key;
+                                    return `<button type="button" onclick="state.registerRole='${r.key}'; render()" class="py-2.5 px-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 ${active ? "border-[#1F6A43] bg-emerald-50/70 text-[#1F6A43]" : "border-stone-300 bg-white text-stone-700"}"><span>${active ? "◉" : "○"}</span><span>${r.label}</span></button>`;
+                                  })
+                                  .join("")}
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-stone-800 mb-1">Họ tên / Tên đơn vị</label>
+                            <input type="text" id="regFullNameInput" required placeholder="Nhập họ tên hoặc tên đơn vị" class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-stone-800 mb-1">Số điện thoại</label>
+                            <input type="text" id="regPhoneInput" required pattern="0[0-9]{9}" placeholder="Nhập số điện thoại (10 số)" class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-stone-800 mb-1">Email</label>
+                            <input type="email" id="regEmailInput" placeholder="Nhập địa chỉ email (tùy chọn)" class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-stone-800 mb-1">Mật khẩu</label>
+                            <input type="password" id="regPassInput" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 text-sm">
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-lg btn-agro text-sm font-bold">Hoàn tất đăng ký</button>
+                    </form>
+                </div>
+            </div>`;
+      }
+
+      async function submitLoginForm(e) {
+        e.preventDefault();
+        const phone = document.getElementById("loginPhoneInput").value.trim();
+        const password = document.getElementById("loginPassInput").value.trim();
+
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/sessions/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phoneNumber: phone, password }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast("⚠️ " + (data.error || "Đăng nhập không thành công"));
+            return;
+          }
+          state.currentUser = data;
+          localStorage.setItem("agrobid_user", JSON.stringify(data));
+          await syncFromBackend();
+          navigate("market");
+          showToast(`✅ Đăng nhập thành công: ${data.fullName} (${data.role})`);
+        } catch {
+          showToast("⚠️ Không kết nối được Backend C# cổng 5278.");
+        }
+      }
+
+      async function submitRegisterForm(e) {
+        e.preventDefault();
+        const phone = document.getElementById("regPhoneInput").value.trim();
+        const fullName = document
+          .getElementById("regFullNameInput")
+          .value.trim();
+        const emailInput =
+          document.getElementById("regEmailInput")?.value.trim() || "";
+        const payload = {
+          role: state.registerRole,
+          fullName,
+          phoneNumber: phone,
+          email: emailInput || `${phone}@agrobid.vn`,
+          password: document.getElementById("regPassInput").value.trim(),
+        };
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/sessions/auth/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast("⚠️ " + (data.error || "Không thể đăng ký"));
+            return;
+          }
+          state.currentUser = data;
+          localStorage.setItem("agrobid_user", JSON.stringify(data));
+          await syncFromBackend();
+          navigate("market");
+          showToast(
+            `🎉 Đã tạo tài khoản mới: ${data.fullName} (${data.role})!`,
+          );
+        } catch {
+          showToast("⚠️ Không kết nối được Backend C# cổng 5278.");
+        }
+      }
+
+      function logoutUser() {
+        state.currentUser = null;
+        localStorage.removeItem("agrobid_user");
+        navigate("market");
+        showToast("Đã đăng xuất khỏi hệ thống.");
+      }
+
+      function renderWalletPage() {
+        if (!state.currentUser) return renderLoginPage();
+        return `
+            <div class="max-w-4xl mx-auto space-y-6">
+                <div class="bg-white rounded-2xl border border-stone-200 p-7 space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 pb-4">
+                        <h1 class="text-2xl font-extrabold text-stone-900">Ví Tạm Giữ Escrow & Giải Ngân Hợp Đồng</h1>
+                        <span class="px-3 py-1 rounded-full bg-emerald-50 text-[#1F6A43] border border-emerald-200 text-xs font-bold">${state.currentUser.fullName} (${state.currentUser.role})</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-5 rounded-xl bg-[#143D28] text-white">
+                            <span class="text-xs text-emerald-200 block">Số dư Khả dụng hiện tại:</span>
+                            <span class="text-2xl font-extrabold block my-1">${formatVnd(state.wallet.availableBalance)}</span>
+                        </div>
+                        <div class="p-5 rounded-xl bg-amber-50 border border-amber-200">
+                            <span class="text-xs text-amber-900 font-semibold block">Tiền cọc 10% Đang tạm khóa:</span>
+                            <span class="text-2xl font-extrabold text-amber-800 block my-1">${formatVnd(state.wallet.lockedBalance)}</span>
+                        </div>
+                    </div>
+                    <div class="p-5 rounded-xl bg-stone-50 border border-stone-200 space-y-3">
+                        <h3 class="text-sm font-extrabold text-stone-900">Nạp / Rút Tiền Ví Trực Tiếp</h3>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <input type="number" id="walletTxInput" value="10000000" step="1000000" class="px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white text-sm font-bold text-stone-900">
+                            <button onclick="executeWalletAction('deposit')" class="px-5 py-2.5 rounded-lg btn-agro text-xs font-bold">+ Nạp tiền vào Ví</button>
+                            <button onclick="executeWalletAction('withdraw')" class="px-5 py-2.5 rounded-lg btn-outline-agro text-xs font-bold">↓ Rút về Ngân hàng</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+      }
+
+      async function executeWalletAction(type) {
+        const amount = parseFloat(
+          document.getElementById("walletTxInput")?.value || 0,
+        );
+        if (amount <= 0) return;
+        try {
+          const res = await fetch(
+            `${API_BASE}/api/v1/sessions/wallet/${state.currentUser.id}/${type}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ amount }),
+            },
+          );
+          if (res.ok) {
+            const data = await res.json();
+            showToast("✅ " + data.message);
+            await syncFromBackend();
+          }
+        } catch {}
+      }
+
+      async function adminApproveLot(lotId) {
+        try {
+          const res = await fetch(
+            `${API_BASE}/api/v1/sessions/approve-review/${lotId}`,
+            { method: "POST" },
+          );
+          if (res.ok) {
+            const data = await res.json();
+            if (
+              data.sessionId &&
+              state.customUploadedImages[lotId] &&
+              state.customUploadedImages[lotId].length > 0
+            ) {
+              state.customUploadedImages[data.sessionId] =
+                state.customUploadedImages[lotId];
+              localStorage.setItem(
+                "agrobid_uploaded_imgs",
+                JSON.stringify(state.customUploadedImages),
+              );
+            }
+            showToast("✅ " + data.message);
+            await syncFromBackend();
+            navigate("market");
+          }
+        } catch {}
+      }
+
+      async function adminRejectLot(lotId) {
+        try {
+          const res = await fetch(
+            `${API_BASE}/api/v1/sessions/reject-review/${lotId}`,
+            { method: "POST" },
+          );
+          if (res.ok) {
+            const data = await res.json();
+            showToast("🗑️ " + data.message);
+            await syncFromBackend();
+          }
+        } catch {}
+      }
+
+      async function executeQrSettlement(
+        sessionId,
+        scenario = "STANDARD_ACCEPT",
+      ) {
+        try {
+          const res = await fetch(
+            `${API_BASE}/api/v1/sessions/${sessionId}/settle-qr`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                verificationScenario: scenario,
+                qrCode: "AGRO-001",
+                isFarmerConfirmed: true,
+                isRemaining90PercentPaid: true,
+              }),
+            },
+          );
+          const data = await res.json();
+          if (res.ok) {
+            showToast("🎉 " + data.summaryMessage);
+            await syncFromBackend();
+          }
+        } catch {}
+      }
+
+      function initLogisticsVrpMap() {
+        const el = document.getElementById("vrpMap");
+        if (!el) return;
+        if (state.vrpMap) state.vrpMap.remove();
+        state.vrpMap = L.map("vrpMap", { center: [10.03, 105.78], zoom: 9 });
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 18,
+        }).addTo(state.vrpMap);
+        setTimeout(() => state.vrpMap.invalidateSize(), 200);
+      }
+
+      function closeModal() {
+        document.getElementById("appModal").classList.add("hidden");
+      }
+
+      function updateCountdowns() {
+        document.querySelectorAll(".countdown-timer").forEach((el) => {
+          if (el.getAttribute("data-status") === "Settled") {
+            el.textContent = "Đã chốt phiên";
+            return;
+          }
+          const endStr = el.getAttribute("data-endtime");
+          const endMs = new Date(
+            endStr.endsWith("Z") ? endStr : endStr + "Z",
+          ).getTime();
+          const diffSec = Math.max(0, Math.floor((endMs - Date.now()) / 1000));
+          const hrs = String(Math.floor(diffSec / 3600)).padStart(2, "0");
+          const mins = String(Math.floor((diffSec % 3600) / 60)).padStart(
+            2,
+            "0",
+          );
+          const secs = String(diffSec % 60).padStart(2, "0");
+          el.textContent = `Còn ${hrs}:${mins}:${secs}`;
+        });
+      }
+
+      // Khởi tạo toàn bộ các phân hệ khi mở trang
+      setInterval(updateCountdowns, 1000);
+      setInterval(() => syncFromBackend(true), 4000);
+      window.addEventListener("focus", () => syncFromBackend(false));
+      mountFloatingChatbotWidget();
+      loadReferencePricesFromDb();
+      syncFromBackend();
+      initSignalR();
+    </script>
+  </body>
+</html>
