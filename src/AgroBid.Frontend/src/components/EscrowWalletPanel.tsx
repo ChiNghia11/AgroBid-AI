@@ -363,7 +363,7 @@ export function EscrowWalletPanel({ roleHint }: EscrowWalletPanelProps) {
             <input
               type="number"
               min={10000}
-              step={1000000}
+              step={1000}
               value={amount}
               onChange={(e) => setAmount(Number(e.target.value || 0))}
               className="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-lg font-bold text-[#1F6A43] focus:outline-none focus:border-[#1F6A43]"
@@ -507,7 +507,7 @@ export function EscrowWalletPanel({ roleHint }: EscrowWalletPanelProps) {
                   <input
                     type="number"
                     min={50000}
-                    step={500000}
+                    step={1000}
                     required
                     value={withdrawAmount}
                     onChange={(e) => setWithdrawAmount(Number(e.target.value || 0))}

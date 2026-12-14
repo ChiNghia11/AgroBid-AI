@@ -46,8 +46,8 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-[#DCE3D7]">
-      <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-6 min-w-0">
+      <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-4 min-w-0">
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
             <div className="w-9 h-9 rounded-xl bg-[#1F6A43] text-white flex items-center justify-center shadow-xs shrink-0">
               <Leaf className="w-5 h-5" />
@@ -72,7 +72,7 @@ export function Navbar() {
                 <Link
                   key={href}
                   href={href}
-                  className={`px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition ${
+                  className={`px-2.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition ${
                     active
                       ? "bg-[#1F6A43] text-white"
                       : "text-stone-600 hover:bg-emerald-50 hover:text-[#1F6A43]"
