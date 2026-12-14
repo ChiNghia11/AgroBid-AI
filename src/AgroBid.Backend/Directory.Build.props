@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Chan xung dot MSB4062 khi VS Code C# Dev Kit (.NET 10 task) chen vao .NET 9 SDK -->
+    <EnableProjectDataOnBuild>false</EnableProjectDataOnBuild>
+  </PropertyGroup>
+</Project>

@@ -90,6 +90,14 @@ def main() -> None:
 
     be_env = os.environ.copy()
     be_env["AGROBID_CORS_ORIGINS"] = fe_url
+    for bad_key in (
+        "CustomBeforeMicrosoftCommonTargets",
+        "CustomAfterMicrosoftCommonTargets",
+        "CustomBeforeMicrosoftCSharpTargets",
+        "CustomAfterMicrosoftCSharpTargets",
+    ):
+        be_env.pop(bad_key, None)
+    be_env["EnableProjectDataOnBuild"] = "false"
     p_be = subprocess.Popen(["dotnet", "run", "--no-build"], cwd=str(BE_DIR), env=be_env)
     p_fe = subprocess.Popen("npm run start", cwd=str(FE_DIR), shell=True)
 
