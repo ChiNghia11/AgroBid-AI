@@ -27,12 +27,12 @@ export function Navbar() {
 
   const publicLinks = [
     { href: "/", label: "Chợ đấu giá", icon: Gavel },
-    { href: "/prices", label: "Bảng giá tham khảo", icon: TrendingUp },
-    { href: "/guide", label: "Quy chế & Hướng dẫn", icon: BookOpen },
+    { href: "/prices", label: "Bảng giá", icon: TrendingUp },
+    { href: "/guide", label: "Quy chế", icon: BookOpen },
   ];
 
   const buyerLinks = [
-    { href: "/buyer/my-bids", label: "Phiên đã tham gia", icon: ClipboardList },
+    { href: "/buyer/my-bids", label: "Phiên của tôi", icon: ClipboardList },
     { href: "/buyer/wallet", label: "Ví tạm giữ", icon: Wallet },
   ];
 

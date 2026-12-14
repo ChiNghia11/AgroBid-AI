@@ -171,6 +171,19 @@ WHERE OwnerId NOT IN (
 
 DELETE FROM dbo.Users
 WHERE PhoneNumber NOT IN ('0917776313','0901000001','0902000001','0902000002','0903000001');
+
+IF OBJECT_ID('dbo.CropReferencePrices','U') IS NOT NULL
+BEGIN
+    UPDATE dbo.CropReferencePrices
+    SET QualitySpec = N'Loại 1 (4–5 trái/kg, vỏ bóng mọng nước)',
+        MinPricePerKg = 12000,
+        MaxPricePerKg = 16000,
+        RequiredColdTempCelsius = 11.5,
+        HarvestSeasonInfo = N'Đang vào mùa (T3–T4 & T9–T11)',
+        CooperativeSource = N'Liên hiệp HTX Trà Ôn cập nhật',
+        ImageUrl = './images/cam.jpg'
+    WHERE CropCode = 'CAM_SANH_TRA_ON';
+END
 """
     run_sql(cleanup_sql)
     print("  -> Đã dọn sạch toàn bộ dữ liệu test rác, giữ nguyên 5 tài khoản chuẩn, bảng giá & cấu hình.")
