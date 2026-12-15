@@ -10,13 +10,14 @@ import {
   ThermometerSnowflake,
   MapPin,
   ShieldCheck,
-  CalendarClock,
   ArrowUpRight,
   WifiOff,
   Sprout,
+  ArrowRight,
 } from "lucide-react";
 import { ActiveSession, CropReferencePrice } from "@/lib/api";
 import { formatDateTime, formatNumber, gradeLabel } from "@/lib/format";
+import { SectionHeader } from "@/components/SectionHeader";
 
 interface AgriNewsItem {
   id: string;
@@ -57,14 +58,16 @@ function formatNewsTime(iso: string): string {
 }
 
 /**
- * Khối Thông báo nông sản sàn & Tin tức báo chí trực tiếp.
- * Tham khảo bố cục biên tập minh bạch của eNAM (What's New), Royal FloraHolland (Sector News) và Toyosu Market (Quy chuẩn giao dịch).
+ * Khối Thông tin thị trường 2 Tab (gọn mắt, dễ đọc chuẩn Tridge / FloraHolland).
+ * - Tab 1: Thông báo mở phiên & Bảng giá mùa vụ HTX (100% SQL Server)
+ * - Tab 2: Tin tức báo chí nông sản trực tiếp (RSS thật)
+ * Dùng CSS hidden/block để chuyển tab tức thì không mất state nguồn lọc.
  */
 export function AgriNewsAndBulletins({
   sessions,
   referencePrices,
 }: AgriNewsAndBulletinsProps) {
-  const [bulletinTab, setBulletinTab] = useState<"FLOOR" | "SEASONAL">("FLOOR");
+  const [activeTab, setActiveTab] = useState<"MARKET" | "PRESS">("MARKET");
   const [news, setNews] = useState<AgriNewsItem[]>([]);
   const [sources, setSources] = useState<string[]>([]);
   const [selectedSource, setSelectedSource] = useState<string>("ALL");
@@ -104,304 +107,286 @@ export function AgriNewsAndBulletins({
   const secondaryArticles = filteredNews.slice(1, 5);
 
   return (
-    <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* Cột trái: Thông báo nông sản & khuyến cáo mùa vụ (dữ liệu thật từ SQL Server) */}
-      <div className="lg:col-span-5 bg-white rounded-2xl border border-[#DCE3D7] shadow-xs overflow-hidden flex flex-col">
-        <div className="px-5 py-4 border-b border-[#DCE3D7] bg-[#F8FAF6] flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-[#1F6A43] text-white flex items-center justify-center shrink-0">
+    <section className="space-y-4">
+      <SectionHeader
+        eyebrow="Dữ liệu & Bản tin ĐBSCL"
+        title="Thông báo phiên, Mùa vụ & Tin báo chí"
+        subtitle="Tổng hợp trực tiếp từ dữ liệu điều phối sàn HTX và nguồn RSS báo chí nông nghiệp chính thống."
+        action={
+          <div className="inline-flex rounded-xl bg-white border border-[#DCE3D7] p-1 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => setActiveTab("MARKET")}
+              className={`px-4 py-2 rounded-lg text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer ${
+                activeTab === "MARKET"
+                  ? "bg-[#143D28] text-white shadow-2xs"
+                  : "text-stone-600 hover:text-[#143D28] hover:bg-stone-50"
+              }`}
+            >
               <Bell className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="text-sm font-black text-[#143D28] uppercase tracking-wide">
-                Thông Báo Nông Sản &amp; Sàn
-              </h2>
-              <p className="text-[11px] text-stone-500">
-                Cập nhật trực tiếp từ hệ thống điều phối HTX ĐBSCL
-              </p>
-            </div>
+              <span>Thông báo &amp; Mùa vụ</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("PRESS")}
+              className={`px-4 py-2 rounded-lg text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer ${
+                activeTab === "PRESS"
+                  ? "bg-[#143D28] text-white shadow-2xs"
+                  : "text-stone-600 hover:text-[#143D28] hover:bg-stone-50"
+              }`}
+            >
+              <Newspaper className="w-4 h-4" />
+              <span>Tin báo chí</span>
+              {isLiveFeed && news.length > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold tabular-nums">
+                  {news.length}
+                </span>
+              )}
+            </button>
           </div>
-        </div>
+        }
+      />
 
-        {/* Thanh chuyển tab Thông báo phiên / Mùa vụ & Chuỗi lạnh */}
-        <div className="px-4 pt-3 pb-2 border-b border-stone-100 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setBulletinTab("FLOOR")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-              bulletinTab === "FLOOR"
-                ? "bg-[#143D28] text-white"
-                : "bg-stone-100 text-stone-600 hover:bg-emerald-50 hover:text-[#143D28]"
-            }`}
-          >
-            Thông báo mở phiên ({sessions.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setBulletinTab("SEASONAL")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-              bulletinTab === "SEASONAL"
-                ? "bg-[#143D28] text-white"
-                : "bg-stone-100 text-stone-600 hover:bg-emerald-50 hover:text-[#143D28]"
-            }`}
-          >
-            Mùa vụ &amp; Chuỗi lạnh ({referencePrices.length})
-          </button>
-        </div>
-
-        <div className="p-4 space-y-3">
-          {bulletinTab === "FLOOR" ? (
-            <>
-              {/* Thông báo quy chuẩn vận hành cố định của sàn */}
-              <div className="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-3.5 space-y-1.5">
+      <div className="bg-white rounded-2xl border border-[#DCE3D7] shadow-xs overflow-hidden">
+        {/* TAB 1: THÔNG BÁO PHIÊN & GIÁ MÙA VỤ HTX */}
+        <div className={activeTab === "MARKET" ? "block p-5 sm:p-6" : "hidden"}>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Cột trái: Thông báo điều hành & Lô vừa mở phiên */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#143D28] bg-white px-2 py-0.5 rounded border border-emerald-200">
-                    <ShieldCheck className="w-3 h-3 text-[#1F6A43]" />
-                    Thông báo điều hành
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#143D28] bg-white px-2.5 py-1 rounded-md border border-emerald-200">
+                    <ShieldCheck className="w-4 h-4 text-[#1F6A43]" />
+                    Quy chuẩn bảo vệ phiên
                   </span>
-                  <span className="text-[10px] font-semibold text-stone-500">
-                    Áp dụng toàn sàn
+                  <span className="text-xs font-semibold text-stone-500">
+                    Toàn sàn
                   </span>
                 </div>
-                <p className="text-xs font-bold text-[#143D28]">
-                  Cơ chế bảo vệ phiên: Ký quỹ 10% tự động &amp; Gia hạn Soft-Close +30 giây
+                <p className="text-sm font-bold text-[#143D28]">
+                  Ký quỹ 10% tự động &amp; Gia hạn Soft-Close +30 giây
                 </p>
-                <p className="text-[11px] text-stone-600 leading-relaxed">
-                  Mọi lượt đặt giá hợp lệ trong 15 giây cuối tự động gia hạn thêm 30 giây.
-                  Thương lái tham gia được ẩn danh dạng{" "}
-                  <span className="font-mono font-semibold text-[#143D28]">TL-***XXXX</span>{" "}
-                  trong suốt thời gian mở phiên.
+                <p className="text-sm text-stone-600 leading-relaxed">
+                  Lượt đặt giá hợp lệ trong 15 giây cuối tự động cộng thêm 30 giây.
+                  Thương lái được ẩn danh dạng{" "}
+                  <span className="font-mono font-bold text-[#143D28]">TL-***XXXX</span>{" "}
+                  trong suốt phiên mở.
                 </p>
               </div>
 
-              {/* Thông báo các lô nông sản thực tế vừa hậu kiểm & đang mở phiên */}
-              {sessions.length > 0 ? (
-                <div className="divide-y divide-stone-100 border border-stone-200/80 rounded-xl overflow-hidden">
-                  {sessions.slice(0, 4).map((s) => {
-                    const g = gradeLabel(s.aiGrade);
-                    return (
-                      <Link
-                        key={s.sessionId}
-                        href={`/auction/${s.sessionId}`}
-                        className="block p-3.5 hover:bg-[#F8FAF6] transition group"
-                      >
-                        <div className="flex items-start justify-between gap-2">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-[#143D28]">
+                    Lô nông sản vừa hậu kiểm mở phiên ({sessions.length})
+                  </h3>
+                  <Link
+                    href="/guide"
+                    className="text-xs font-bold text-[#1F6A43] hover:underline"
+                  >
+                    Quy chế sàn →
+                  </Link>
+                </div>
+
+                {sessions.length > 0 ? (
+                  <div className="divide-y divide-stone-100 border border-[#DCE3D7] rounded-xl overflow-hidden">
+                    {sessions.slice(0, 4).map((s) => {
+                      const g = gradeLabel(s.aiGrade);
+                      return (
+                        <Link
+                          key={s.sessionId}
+                          href={`/auction/${s.sessionId}`}
+                          className="flex items-center justify-between gap-3 p-3.5 hover:bg-[#F8FAF6] transition group"
+                        >
                           <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#1F6A43] text-white">
-                                ĐÃ HẬU KIỂM AI
-                              </span>
                               <span
-                                className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${g.badgeClass}`}
+                                className={`px-2 py-0.5 rounded-md text-xs font-bold border ${g.badgeClass}`}
                               >
                                 {g.text}
                               </span>
                             </div>
-                            <p className="text-xs font-bold text-[#143D28] group-hover:text-[#1F6A43] truncate">
-                              Mở phiên lô {s.cropName} ({formatNumber(s.estimatedWeightKg)} kg)
+                            <p className="text-sm font-bold text-[#143D28] group-hover:text-[#1F6A43] truncate">
+                              {s.cropName} • {formatNumber(s.estimatedWeightKg)} kg
                             </p>
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-stone-500">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
                               <span className="inline-flex items-center gap-1">
-                                <MapPin className="w-3 h-3 text-stone-400" />
+                                <MapPin className="w-3.5 h-3.5 text-stone-400" />
                                 {s.customOrigin || "ĐBSCL"}
                               </span>
-                              <span className="inline-flex items-center gap-1 text-sky-700">
-                                <ThermometerSnowflake className="w-3 h-3" />
+                              <span className="inline-flex items-center gap-1 text-sky-700 font-medium">
+                                <ThermometerSnowflake className="w-3.5 h-3.5" />
                                 {s.requiredColdTempCelsius ?? 12.5}°C
                               </span>
                             </div>
                           </div>
-                          <ArrowUpRight className="w-4 h-4 text-stone-400 group-hover:text-[#1F6A43] shrink-0 mt-0.5" />
+                          <ArrowUpRight className="w-4 h-4 text-stone-400 group-hover:text-[#1F6A43] shrink-0" />
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-sm text-stone-500 text-center py-6 bg-stone-50 rounded-xl border border-dashed border-stone-200">
+                    Chưa có phiên mới được mở từ máy chủ.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Cột phải: Bảng tham chiếu mùa vụ & Chuỗi lạnh HTX */}
+            <div className="lg:col-span-7 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-[#143D28]">
+                  Khung giá tham khảo &amp; Chuẩn chuỗi lạnh HTX ({referencePrices.length})
+                </h3>
+                <Link
+                  href="/prices"
+                  className="inline-flex items-center gap-1 text-sm font-bold text-[#1F6A43] hover:text-[#143D28]"
+                >
+                  <span>Xem bảng giá đầy đủ</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+
+              {referencePrices.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {referencePrices.slice(0, 6).map((r) => (
+                    <div
+                      key={r.id}
+                      className="rounded-xl border border-[#DCE3D7] bg-[#FAFCF9] p-4 hover:border-[#1F6A43] transition flex flex-col justify-between space-y-2.5"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h4 className="text-sm font-bold text-[#143D28] flex items-center gap-1.5">
+                            <Sprout className="w-4 h-4 text-[#1F6A43] shrink-0" />
+                            <span className="truncate">{r.cropName}</span>
+                          </h4>
+                          <p className="text-xs text-stone-500 mt-0.5 truncate">
+                            {r.growingRegion}
+                          </p>
                         </div>
-                      </Link>
-                    );
-                  })}
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold whitespace-nowrap shrink-0">
+                          <ThermometerSnowflake className="w-3.5 h-3.5" />
+                          {r.requiredColdTempCelsius}°C
+                        </span>
+                      </div>
+
+                      <p className="text-xs text-stone-600 line-clamp-2 leading-relaxed">
+                        {r.harvestSeasonInfo}
+                      </p>
+
+                      <div className="pt-2 border-t border-stone-200/70 flex items-center justify-between gap-2">
+                        <span className="text-xs text-stone-500 truncate">
+                          {r.cooperativeSource}
+                        </span>
+                        <span className="text-sm font-extrabold text-[#1F6A43] whitespace-nowrap tabular-nums">
+                          {formatNumber(r.minPricePerKg)}–{formatNumber(r.maxPricePerKg)} đ/kg
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               ) : (
-                <p className="text-xs text-stone-500 text-center py-6 bg-stone-50 rounded-xl border border-dashed border-stone-200">
-                  Chưa có thông báo phiên mới từ máy chủ.
-                </p>
-              )}
-            </>
-          ) : (
-            <div className="space-y-2.5 max-h-[370px] overflow-y-auto pr-1">
-              {referencePrices.length > 0 ? (
-                referencePrices.map((r) => (
-                  <div
-                    key={r.id}
-                    className="rounded-xl border border-stone-200/80 p-3.5 hover:border-emerald-300 transition space-y-1.5"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="text-xs font-bold text-[#143D28] flex items-center gap-1.5">
-                          <Sprout className="w-3.5 h-3.5 text-[#1F6A43]" />
-                          {r.cropName}
-                        </h3>
-                        <p className="text-[11px] text-stone-500">
-                          {r.growingRegion} • {r.cooperativeSource}
-                        </p>
-                      </div>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold whitespace-nowrap shrink-0">
-                        <ThermometerSnowflake className="w-3 h-3" />
-                        {r.requiredColdTempCelsius}°C
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-stone-600 leading-relaxed">
-                      <strong className="text-stone-700">Mùa vụ:</strong>{" "}
-                      {r.harvestSeasonInfo}
-                    </p>
-                    <div className="flex items-center justify-between pt-1 text-[11px]">
-                      <span className="text-stone-500 truncate max-w-[60%]">
-                        {r.qualitySpec}
-                      </span>
-                      <span className="font-bold text-[#1F6A43] whitespace-nowrap tabular-nums">
-                        {formatNumber(r.minPricePerKg)} – {formatNumber(r.maxPricePerKg)} đ/kg
-                      </span>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p className="text-xs text-stone-500 text-center py-6">
-                  Đang tải khuyến cáo mùa vụ từ bảng giá HTX...
-                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-pulse">
+                  {[1, 2, 3, 4].map((n) => (
+                    <div key={n} className="h-32 rounded-xl bg-stone-100" />
+                  ))}
+                </div>
               )}
             </div>
-          )}
-
-          <div className="pt-1 flex items-center justify-between text-[11px]">
-            <Link
-              href="/guide"
-              className="font-bold text-[#1F6A43] hover:text-[#143D28] inline-flex items-center gap-1"
-            >
-              <CalendarClock className="w-3.5 h-3.5" />
-              Xem quy chế &amp; tiêu chuẩn phân hạng
-            </Link>
-            <Link
-              href="/prices"
-              className="font-semibold text-stone-500 hover:text-[#143D28]"
-            >
-              Bảng giá đầy đủ →
-            </Link>
           </div>
         </div>
-      </div>
 
-      {/* Cột phải: Tin tức nông sản trực tiếp từ cơ quan báo chí chính thống (RSS thật) */}
-      <div className="lg:col-span-7 bg-white rounded-2xl border border-[#DCE3D7] shadow-xs overflow-hidden flex flex-col">
-        <div className="px-5 py-4 border-b border-[#DCE3D7] bg-[#F8FAF6] flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-[#143D28] text-white flex items-center justify-center shrink-0">
-              <Newspaper className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="text-sm font-black text-[#143D28] uppercase tracking-wide flex items-center gap-2">
-                Tin Tức Nông Sản Từ Báo Chí
-                {isLiveFeed && !newsLoading && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-[#143D28] text-[10px] font-bold normal-case">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#1F6A43]" />
-                    RSS Trực tiếp
-                  </span>
-                )}
-              </h2>
-              <p className="text-[11px] text-stone-500">
-                Tổng hợp tự động từ Báo Nông nghiệp &amp; Môi trường, Báo Dân Việt và VnExpress
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => fetchPressNews(true)}
-            disabled={newsLoading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-[11px] font-bold text-stone-700 cursor-pointer disabled:opacity-60"
-            title="Cập nhật bản tin báo chí mới nhất"
-          >
-            <RefreshCw className={`w-3 h-3 ${newsLoading ? "animate-spin" : ""}`} />
-            <span>Cập nhật</span>
-          </button>
-        </div>
-
-        {/* Bộ lọc nguồn báo chí */}
-        {sources.length > 0 && (
-          <div className="px-5 pt-3 pb-2 border-b border-stone-100 flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSelectedSource("ALL")}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
-                selectedSource === "ALL"
-                  ? "bg-[#1F6A43] text-white"
-                  : "bg-stone-100 text-stone-600 hover:bg-emerald-50 hover:text-[#143D28]"
-              }`}
-            >
-              Tất cả nguồn ({news.length})
-            </button>
-            {sources.map((src) => (
+        {/* TAB 2: TIN TỨC NÔNG SẢN TỪ BÁO CHÍ (RSS THẬT) */}
+        <div className={activeTab === "PRESS" ? "block p-5 sm:p-6 space-y-5" : "hidden"}>
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-stone-100">
+            <div className="flex flex-wrap items-center gap-2">
               <button
-                key={src}
                 type="button"
-                onClick={() => setSelectedSource(src)}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
-                  selectedSource === src
+                onClick={() => setSelectedSource("ALL")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  selectedSource === "ALL"
                     ? "bg-[#1F6A43] text-white"
-                    : "bg-stone-100 text-stone-600 hover:bg-emerald-50 hover:text-[#143D28]"
+                    : "bg-stone-100 text-stone-700 hover:bg-emerald-50 hover:text-[#143D28]"
                 }`}
               >
-                {src}
+                Tất cả nguồn ({news.length})
               </button>
-            ))}
-          </div>
-        )}
-
-        <div className="p-5 space-y-4">
-          {newsLoading ? (
-            <div className="space-y-4 animate-pulse">
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
-                <div className="sm:col-span-5 h-36 bg-stone-200 rounded-xl" />
-                <div className="sm:col-span-7 space-y-2.5 py-1">
-                  <div className="h-3 w-32 bg-stone-200 rounded" />
-                  <div className="h-4 w-full bg-stone-200 rounded" />
-                  <div className="h-4 w-5/6 bg-stone-200 rounded" />
-                  <div className="h-3 w-full bg-stone-100 rounded" />
-                </div>
-              </div>
-              {[1, 2, 3].map((n) => (
-                <div key={n} className="h-12 bg-stone-100 rounded-lg" />
+              {sources.map((src) => (
+                <button
+                  key={src}
+                  type="button"
+                  onClick={() => setSelectedSource(src)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    selectedSource === src
+                      ? "bg-[#1F6A43] text-white"
+                      : "bg-stone-100 text-stone-700 hover:bg-emerald-50 hover:text-[#143D28]"
+                  }`}
+                >
+                  {src}
+                </button>
               ))}
             </div>
+
+            <div className="flex items-center gap-3">
+              {fetchedAt && (
+                <span className="text-xs text-stone-500 hidden sm:inline">
+                  Đồng bộ lúc {formatDateTime(fetchedAt)}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => fetchPressNews(true)}
+                disabled={newsLoading}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-xs font-bold text-stone-700 cursor-pointer disabled:opacity-60"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${newsLoading ? "animate-spin" : ""}`} />
+                <span>Cập nhật tin</span>
+              </button>
+            </div>
+          </div>
+
+          {newsLoading ? (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-pulse">
+              <div className="lg:col-span-6 h-64 bg-stone-100 rounded-xl" />
+              <div className="lg:col-span-6 space-y-3">
+                {[1, 2, 3, 4].map((n) => (
+                  <div key={n} className="h-14 bg-stone-100 rounded-xl" />
+                ))}
+              </div>
+            </div>
           ) : !leadArticle ? (
-            <div className="rounded-xl border border-dashed border-stone-300 bg-stone-50 p-8 text-center space-y-2">
-              <WifiOff className="w-7 h-7 text-stone-400 mx-auto" />
-              <p className="text-xs font-bold text-stone-700">
+            <div className="rounded-xl border border-dashed border-stone-300 bg-stone-50 p-10 text-center space-y-3">
+              <WifiOff className="w-8 h-8 text-stone-400 mx-auto" />
+              <p className="text-sm font-bold text-stone-700">
                 Hiện không thể đồng bộ bản tin báo chí trực tuyến
               </p>
-              <p className="text-[11px] text-stone-500 max-w-md mx-auto">
-                Hệ thống đang ở chế độ mạng cục bộ hoặc cổng RSS báo chí tạm gián đoạn.
-                Bản tin sẽ tự động hiển thị lại ngay khi có kết nối Internet.
+              <p className="text-sm text-stone-500 max-w-md mx-auto">
+                Hệ thống đang ở chế độ mạng cục bộ hoặc cổng RSS tạm gián đoạn.
               </p>
               <button
                 type="button"
                 onClick={() => fetchPressNews(true)}
-                className="mt-2 px-3.5 py-1.5 rounded-lg bg-[#1F6A43] text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#1F6A43] text-white text-sm font-bold cursor-pointer"
               >
                 Thử kết nối lại
               </button>
             </div>
           ) : (
-            <>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Bài tiêu điểm nổi bật */}
               <a
                 href={leadArticle.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="grid grid-cols-1 sm:grid-cols-12 gap-4 p-3.5 rounded-xl border border-[#DCE3D7] bg-[#FAFCF9] hover:border-[#1F6A43] hover:shadow-xs transition group"
+                className="lg:col-span-6 rounded-xl border border-[#DCE3D7] bg-[#FAFCF9] hover:border-[#1F6A43] overflow-hidden flex flex-col transition group"
               >
-                <div className="sm:col-span-5 h-40 sm:h-full min-h-[144px] rounded-lg overflow-hidden bg-stone-200 relative">
+                <div className="h-52 bg-stone-200 relative overflow-hidden">
                   {leadArticle.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={leadArticle.imageUrl}
                       alt={leadArticle.title}
-                      className="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300"
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300"
                       loading="lazy"
                       referrerPolicy="no-referrer"
                       onError={(e) => {
@@ -410,96 +395,82 @@ export function AgriNewsAndBulletins({
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-emerald-950/10 text-[#143D28]">
-                      <Newspaper className="w-8 h-8 opacity-40" />
+                      <Newspaper className="w-9 h-9 opacity-40" />
                     </div>
                   )}
-                  <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-[#143D28]/90 text-white text-[10px] font-bold">
+                  <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-[#143D28]/90 text-white text-xs font-bold">
                     {leadArticle.category}
                   </span>
                 </div>
 
-                <div className="sm:col-span-7 flex flex-col justify-between space-y-2">
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                      <span className="font-bold text-[#1F6A43]">
-                        {leadArticle.source}
-                      </span>
-                      <span className="text-stone-300">•</span>
-                      <span className="text-stone-500">
-                        {formatNewsTime(leadArticle.publishedAt)}
-                      </span>
-                    </div>
-                    <h3 className="text-sm md:text-base font-bold text-[#143D28] group-hover:text-[#1F6A43] leading-snug line-clamp-2">
-                      {leadArticle.title}
-                    </h3>
-                    {leadArticle.summary && (
-                      <p className="text-xs text-stone-600 leading-relaxed line-clamp-3">
-                        {leadArticle.summary}
-                      </p>
-                    )}
+                <div className="p-5 space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-bold text-[#1F6A43]">
+                      {leadArticle.source}
+                    </span>
+                    <span className="text-stone-300">•</span>
+                    <span className="text-stone-500">
+                      {formatNewsTime(leadArticle.publishedAt)}
+                    </span>
                   </div>
-
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1F6A43] pt-1">
+                  <h3 className="text-base sm:text-lg font-extrabold text-[#143D28] group-hover:text-[#1F6A43] leading-snug line-clamp-2">
+                    {leadArticle.title}
+                  </h3>
+                  {leadArticle.summary && (
+                    <p className="text-sm text-stone-600 leading-relaxed line-clamp-3">
+                      {leadArticle.summary}
+                    </p>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1F6A43] pt-1">
                     <span>Đọc bài gốc tại {leadArticle.sourceDomain}</span>
-                    <ExternalLink className="w-3 h-3" />
+                    <ExternalLink className="w-3.5 h-3.5" />
                   </span>
                 </div>
               </a>
 
-              {/* Danh sách tin mới tiếp theo */}
-              {secondaryArticles.length > 0 && (
-                <div className="divide-y divide-stone-100">
-                  {secondaryArticles.map((article, idx) => (
-                    <a
-                      key={`${article.id}-${idx}`}
-                      href={article.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="py-3 first:pt-1 last:pb-0 flex items-start justify-between gap-3 group"
-                    >
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-                          <span className="px-1.5 py-0.5 rounded bg-stone-100 text-stone-700 font-bold">
-                            {article.source}
-                          </span>
-                          <span className="text-stone-400">
-                            {formatNewsTime(article.publishedAt)}
-                          </span>
-                        </div>
-                        <h4 className="text-xs font-bold text-stone-800 group-hover:text-[#1F6A43] leading-snug line-clamp-2">
-                          {article.title}
-                        </h4>
+              {/* 4 tin phụ rõ ràng, chữ 14px */}
+              <div className="lg:col-span-6 divide-y divide-stone-100 border border-[#DCE3D7] rounded-xl px-4">
+                {secondaryArticles.map((article, idx) => (
+                  <a
+                    key={`${article.id}-${idx}`}
+                    href={article.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-4 flex items-start justify-between gap-4 group"
+                  >
+                    <div className="min-w-0 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="px-2 py-0.5 rounded bg-stone-100 text-stone-700 font-bold">
+                          {article.source}
+                        </span>
+                        <span className="text-stone-500">
+                          {formatNewsTime(article.publishedAt)}
+                        </span>
                       </div>
+                      <h4 className="text-sm font-bold text-stone-800 group-hover:text-[#1F6A43] leading-snug line-clamp-2">
+                        {article.title}
+                      </h4>
+                    </div>
 
-                      {article.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={article.imageUrl}
-                          alt=""
-                          className="w-16 h-12 rounded-lg object-cover shrink-0 bg-stone-100 border border-stone-200"
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          onError={(e) => {
-                            e.currentTarget.style.display = "none";
-                          }}
-                        />
-                      ) : (
-                        <ExternalLink className="w-3.5 h-3.5 text-stone-400 group-hover:text-[#1F6A43] shrink-0 mt-1" />
-                      )}
-                    </a>
-                  ))}
-                </div>
-              )}
-
-              <div className="pt-2 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-[10px] text-stone-500">
-                <span>
-                  Nguồn RSS chính thống: Báo Nông nghiệp &amp; Môi trường, Báo Dân Việt, VnExpress.
-                </span>
-                {fetchedAt && (
-                  <span>Đồng bộ lúc {formatDateTime(fetchedAt)}</span>
-                )}
+                    {article.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={article.imageUrl}
+                        alt=""
+                        className="w-20 h-14 rounded-lg object-cover shrink-0 bg-stone-100 border border-stone-200"
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                      />
+                    ) : (
+                      <ExternalLink className="w-4 h-4 text-stone-400 group-hover:text-[#1F6A43] shrink-0 mt-1" />
+                    )}
+                  </a>
+                ))}
               </div>
-            </>
+            </div>
           )}
         </div>
       </div>

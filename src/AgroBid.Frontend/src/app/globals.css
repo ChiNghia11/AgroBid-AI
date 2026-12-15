@@ -4,6 +4,8 @@
   --agro-green: #1f6a43;
   --agro-green-dark: #143d28;
   --agro-accent: #80a132;
+  --agro-cta-warm: #e58a1e;
+  --agro-cta-warm-hover: #cc7614;
   --agro-bg: #f6f8f4;
   --agro-surface: #ffffff;
   --agro-surface-muted: #f1f5ee;
@@ -69,8 +71,49 @@ body {
   animation-play-state: paused;
 }
 
+@keyframes urgencyPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.42);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(225, 29, 72, 0);
+  }
+}
+
+.urgency-pulse {
+  animation: urgencyPulse 1.4s ease-in-out infinite;
+}
+
+.agro-card-interactive {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.agro-card-interactive:hover {
+  transform: translateY(-2px);
+}
+
+.btn-tactile {
+  transition:
+    transform 120ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .agro-ticker-track {
+  .agro-ticker-track,
+  .live-pulse,
+  .urgency-pulse {
     animation: none;
+  }
+  .agro-card-interactive:hover {
+    transform: none;
   }
 }
