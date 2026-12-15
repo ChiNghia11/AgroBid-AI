@@ -44,7 +44,9 @@ __pycache__/
 *.pt
 *.pth
 *.onnx
+!src/AgroBid.AiService/models_prod/*.onnx
 *.safetensors
+ml_training/
 src/AgroBid.AiService/outputs/*
 !src/AgroBid.AiService/outputs/.gitkeep
 src/AgroBid.AiService/datasets/

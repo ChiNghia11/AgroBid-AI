@@ -17,8 +17,8 @@ from vision_engine import (
 )
 
 app = FastAPI(
-    title="AgroBid AI Microservice - YOLOv11n + OpenCLIP Fruit Vision & Seasonal RAG Pricing",
-    version="2.0.0",
+    title="AgroBid AI Microservice - Custom YOLOv11s-ONNX + EfficientNet-B0-ONNX Fruit Vision & RAG Pricing",
+    version="3.0.0",
 )
 
 app.add_middleware(
@@ -152,7 +152,7 @@ def _synthesize_batch_response(reports: List[SingleImageAnalysis]) -> Dict:
         routing_status = "ADMIN_REVIEW"
         routing_badge = "🟢 AI KIỂM ĐỊNH ĐẠT CHUẨN HẠNG A (BR-01a ≥ 80%) – SẴN SÀNG HẬU KIỂM"
         explanation = (
-            f"YOLOv11n + OpenCLIP xác thực '{meta['full_name']}' (Độ tin cậy {final_conf}%, "
+            f"AgroBid YOLOv11s + EfficientNet-B0 (ONNX) xác thực '{meta['full_name']}' (Độ tin cậy {final_conf}%, "
             f"Đồng đều {avg_unif}%, Lỗi {avg_defect}%): Sẵn sàng đưa sang Hàng đợi Hậu kiểm định!"
         )
     elif final_conf >= 50.0:
@@ -207,7 +207,7 @@ def health_check():
     info = VISION_ENGINE.get_health_info()
     return {
         "status": "Healthy",
-        "service": "AgroBid AI Microservice (YOLOv11n + OpenCLIP + OpenCV RAG)",
+        "service": "AgroBid AI Microservice (YOLOv11s-ONNX + EfficientNet-B0-ONNX + CIELAB RAG)",
         "port": 8000,
         **info,
     }

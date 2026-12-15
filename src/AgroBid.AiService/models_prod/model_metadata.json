@@ -1,0 +1,389 @@
+{
+  "model_name": "AgroBid-YOLOv11s-10Class-MekongDelta-v2",
+  "architecture": "YOLOv11s (Custom Fine-Tuned 10 Fruit Quality Classes + Hard Negatives)",
+  "onnx_file": "agrobid_yolo11s.onnx",
+  "onnx_size_mb": 36.09,
+  "imgsz": 512,
+  "classes": [
+    "durian_fresh",
+    "durian_damaged",
+    "mango_fresh",
+    "mango_damaged",
+    "pomelo_fresh",
+    "pomelo_damaged",
+    "orange_fresh",
+    "orange_damaged",
+    "watermelon_fresh",
+    "watermelon_damaged"
+  ],
+  "training_device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "epochs_configured": 70,
+  "training_time_sec": 1301.8,
+  "cpu_onnx_latency_ms": 64.2,
+  "dataset_summary": {
+    "total_curated_images": 1392,
+    "total_fruit_boxes": 3861,
+    "splits": {
+      "train": {
+        "background_negative": 154,
+        "durian_damaged": 92,
+        "durian_fresh": 108,
+        "mango_damaged": 45,
+        "mango_fresh": 136,
+        "orange_damaged": 90,
+        "orange_fresh": 106,
+        "pomelo_damaged": 63,
+        "pomelo_fresh": 101,
+        "watermelon_damaged": 12,
+        "watermelon_fresh": 69
+      },
+      "val": {
+        "background_negative": 33,
+        "durian_damaged": 20,
+        "durian_fresh": 23,
+        "mango_damaged": 9,
+        "mango_fresh": 29,
+        "orange_damaged": 19,
+        "orange_fresh": 22,
+        "pomelo_damaged": 14,
+        "pomelo_fresh": 21,
+        "watermelon_damaged": 3,
+        "watermelon_fresh": 15
+      },
+      "test": {
+        "background_negative": 33,
+        "durian_damaged": 20,
+        "durian_fresh": 23,
+        "mango_damaged": 9,
+        "mango_fresh": 29,
+        "orange_damaged": 19,
+        "orange_fresh": 22,
+        "pomelo_damaged": 14,
+        "pomelo_fresh": 21,
+        "watermelon_damaged": 3,
+        "watermelon_fresh": 15
+      }
+    }
+  },
+  "held_out_test_metrics": {
+    "mAP50": 59.4,
+    "mAP50_95": 48.91,
+    "precision": 51.49,
+    "recall": 64.26,
+    "negative_background_test_count": 33,
+    "negative_background_rejection_pct": 87.88,
+    "per_class": {
+      "durian_fresh": {
+        "precision": 44.65,
+        "recall": 44.1,
+        "f1": 44.37,
+        "mAP50": 39.37,
+        "mAP50_95": 25.3
+      },
+      "durian_damaged": {
+        "precision": 84.81,
+        "recall": 95.0,
+        "f1": 89.61,
+        "mAP50": 94.06,
+        "mAP50_95": 85.04
+      },
+      "mango_fresh": {
+        "precision": 71.41,
+        "recall": 81.76,
+        "f1": 76.24,
+        "mAP50": 84.57,
+        "mAP50_95": 59.3
+      },
+      "mango_damaged": {
+        "precision": 28.52,
+        "recall": 68.42,
+        "f1": 40.26,
+        "mAP50": 47.16,
+        "mAP50_95": 40.61
+      },
+      "pomelo_fresh": {
+        "precision": 64.06,
+        "recall": 68.75,
+        "f1": 66.32,
+        "mAP50": 67.51,
+        "mAP50_95": 58.55
+      },
+      "pomelo_damaged": {
+        "precision": 53.81,
+        "recall": 38.89,
+        "f1": 45.15,
+        "mAP50": 40.16,
+        "mAP50_95": 34.32
+      },
+      "orange_fresh": {
+        "precision": 60.34,
+        "recall": 83.72,
+        "f1": 70.13,
+        "mAP50": 79.01,
+        "mAP50_95": 64.24
+      },
+      "orange_damaged": {
+        "precision": 49.68,
+        "recall": 82.86,
+        "f1": 62.11,
+        "mAP50": 68.83,
+        "mAP50_95": 60.81
+      },
+      "watermelon_fresh": {
+        "precision": 57.67,
+        "recall": 79.1,
+        "f1": 66.71,
+        "mAP50": 71.61,
+        "mAP50_95": 59.53
+      },
+      "watermelon_damaged": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "mAP50": 1.68,
+        "mAP50_95": 1.39
+      }
+    }
+  },
+  "stage2_crop_verifier": {
+    "model_name": "AgroBid-EfficientNetB0-11Class-CropVerifier",
+    "onnx_file": "agrobid_effnet_cls.onnx",
+    "onnx_size_mb": 15.33,
+    "classes": [
+      "durian_fresh",
+      "durian_damaged",
+      "mango_fresh",
+      "mango_damaged",
+      "pomelo_fresh",
+      "pomelo_damaged",
+      "orange_fresh",
+      "orange_damaged",
+      "watermelon_fresh",
+      "watermelon_damaged",
+      "non_agricultural"
+    ],
+    "train_crops": 2200,
+    "val_crops": 454,
+    "test_crops": 421,
+    "best_val_accuracy_pct": 79.52,
+    "held_out_test_accuracy_pct": 82.66,
+    "held_out_macro_f1_pct": 72.47,
+    "held_out_weighted_f1_pct": 80.74,
+    "cpu_onnx_latency_1crop_ms": 5.3,
+    "cpu_onnx_latency_4crops_ms": 24.6,
+    "training_time_sec": 717.4,
+    "per_class_test": {
+      "durian_fresh": {
+        "precision": 86.67,
+        "recall": 98.11,
+        "f1": 92.04,
+        "support": 53
+      },
+      "durian_damaged": {
+        "precision": 95.24,
+        "recall": 100.0,
+        "f1": 97.56,
+        "support": 20
+      },
+      "mango_fresh": {
+        "precision": 94.23,
+        "recall": 96.08,
+        "f1": 95.15,
+        "support": 102
+      },
+      "mango_damaged": {
+        "precision": 83.33,
+        "recall": 93.75,
+        "f1": 88.24,
+        "support": 16
+      },
+      "pomelo_fresh": {
+        "precision": 65.62,
+        "recall": 65.62,
+        "f1": 65.62,
+        "support": 32
+      },
+      "pomelo_damaged": {
+        "precision": 56.25,
+        "recall": 19.57,
+        "f1": 29.03,
+        "support": 46
+      },
+      "orange_fresh": {
+        "precision": 75.56,
+        "recall": 89.47,
+        "f1": 81.93,
+        "support": 38
+      },
+      "orange_damaged": {
+        "precision": 47.62,
+        "recall": 71.43,
+        "f1": 57.14,
+        "support": 28
+      },
+      "watermelon_fresh": {
+        "precision": 97.87,
+        "recall": 92.0,
+        "f1": 94.85,
+        "support": 50
+      },
+      "watermelon_damaged": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3
+      },
+      "non_agricultural": {
+        "precision": 91.67,
+        "recall": 100.0,
+        "f1": 95.65,
+        "support": 33
+      }
+    },
+    "confusion_matrix": [
+      [
+        52,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        98,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        15,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        2,
+        0,
+        21,
+        0,
+        5,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        4,
+        0,
+        1,
+        3,
+        4,
+        9,
+        5,
+        20,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        2,
+        0,
+        34,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        1,
+        20,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        2,
+        0,
+        0,
+        0,
+        46,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        33
+      ]
+    ]
+  }
+}

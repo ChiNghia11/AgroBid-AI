@@ -17,6 +17,7 @@ src/AgroBid.AiService/.tmp
 src/AgroBid.AiService/__pycache__
 src/AgroBid.AiService/outputs/*
 !src/AgroBid.AiService/outputs/.gitkeep
+ml_training
 **/appsettings.Development.json
 **/appsettings.Local.json
 .env
