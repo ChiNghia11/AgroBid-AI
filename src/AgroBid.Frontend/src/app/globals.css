@@ -5,13 +5,23 @@
   --agro-green-dark: #143d28;
   --agro-accent: #80a132;
   --agro-bg: #f6f8f4;
+  --agro-surface: #ffffff;
+  --agro-surface-muted: #f1f5ee;
   --agro-border: #dce3d7;
+  --agro-border-strong: #c5d2bc;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--agro-bg);
   color: #1c2b22;
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 @keyframes pulseRing {
