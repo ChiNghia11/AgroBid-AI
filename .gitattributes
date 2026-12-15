@@ -5,3 +5,4 @@
 deploy/Caddyfile text eol=lf
 deploy/Dockerfile.* text eol=lf
 docker-compose.yml text eol=lf
+src/AgroBid.AiService/models_prod/*.onnx filter=lfs diff=lfs merge=lfs -text
