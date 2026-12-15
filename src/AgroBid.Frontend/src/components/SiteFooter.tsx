@@ -194,9 +194,9 @@ export function SiteFooter() {
         </div>
       </div>
 
-      {/* Thanh bản quyền phía dưới */}
+      {/* Thanh bản quyền phía dưới (luôn chừa vùng bên phải cho nút Hỗ trợ cố định) */}
       <div className="border-t border-white/10 bg-[#0C2518]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-20 sm:pb-5 sm:pr-40 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-200/75">
+        <div className="max-w-7xl mx-auto pl-4 sm:pl-6 lg:pl-8 pr-4 sm:pr-36 lg:pr-40 pt-4 pb-20 sm:pb-5 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-200/75">
           <span>
             © 2026 <strong className="text-white">AgroBid ĐBSCL</strong> — Đấu
             giá nông sản thời gian thực &amp; chuỗi cung ứng lạnh.

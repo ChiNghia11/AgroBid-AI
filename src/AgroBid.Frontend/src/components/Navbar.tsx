@@ -51,11 +51,11 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-[#DCE3D7]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-4 lg:gap-5 min-w-0">
+        <div className="flex items-center gap-3 xl:gap-5 min-w-0">
           <Link
             href="/"
             onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2.5 group shrink-0"
+            className="flex items-center gap-2 group shrink-0"
           >
             <div className="w-9 h-9 rounded-xl bg-[#1F6A43] text-white flex items-center justify-center shadow-xs shrink-0">
               <Leaf className="w-5 h-5" />
@@ -70,7 +70,7 @@ export function Navbar() {
             </div>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1 shrink-0">
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 shrink-0">
             {navLinks.map(({ href, label, icon: Icon }) => {
               const active =
                 href === "/"
@@ -80,7 +80,7 @@ export function Navbar() {
                 <Link
                   key={href}
                   href={href}
-                  className={`px-3 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition ${
+                  className={`px-2.5 xl:px-3 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition ${
                     active
                       ? "bg-[#1F6A43] text-white shadow-2xs"
                       : "text-stone-700 hover:bg-emerald-50 hover:text-[#1F6A43]"
@@ -115,7 +115,7 @@ export function Navbar() {
               {user.role === "Buyer" && (
                 <Link
                   href="/buyer/wallet"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[#143D28] text-sm font-bold tabular-nums whitespace-nowrap shrink-0 hover:bg-emerald-100 transition"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[#143D28] text-sm font-bold tabular-nums whitespace-nowrap shrink-0 hover:bg-emerald-100 transition"
                 >
                   <Wallet className="w-4 h-4 text-[#1F6A43] shrink-0" />
                   <span className="whitespace-nowrap">
