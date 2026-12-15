@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  "https://agrobid-dbscl-2026.malaysiawest.cloudapp.azure.com"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://agrobid.id.vn"
 ).replace(/\/+$/, "");
 
 export function GET() {
@@ -12,6 +11,13 @@ export function GET() {
     "Allow: /prices",
     "Allow: /guide",
     "Allow: /register",
+    "Allow: /favicon.ico",
+    "Allow: /icon-48.png",
+    "Allow: /icon-192.png",
+    "Allow: /icon-512.png",
+    "Allow: /apple-touch-icon.png",
+    "Allow: /opengraph-image.png",
+    "Allow: /manifest.webmanifest",
     "Disallow: /admin",
     "Disallow: /admin/",
     "Disallow: /farmer",

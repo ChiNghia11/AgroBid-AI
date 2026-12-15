@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  "https://agrobid-dbscl-2026.malaysiawest.cloudapp.azure.com"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://agrobid.id.vn"
 ).replace(/\/+$/, "");
 
 export function GET() {

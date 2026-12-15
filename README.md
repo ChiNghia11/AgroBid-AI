@@ -1,7 +1,8 @@
 # AgroBid — Sàn Đấu Giá Nông Sản & Chuỗi Cung Ứng Lạnh ĐBSCL
 
 > **Đồ án 2** · Sinh viên: **Nguyễn Chí Nghĩa (MSSV: 234794)**  
-> **Trạng thái:** Code Freeze + Public Sandbox Cloud-Ready (`19/19` Unit Test PASS · `41/41` Real-World Human UAT PASS · `26/26` Next.js Routes PASS)
+> **Bản chạy trực tuyến (Public Sandbox):** [https://agrobid.id.vn](https://agrobid.id.vn)  
+> **Trạng thái:** Code Freeze + Public Sandbox Cloud-Ready (`19/19` Unit Test PASS · `41/41` Real-World Human UAT PASS · `28/28` Next.js Routes PASS)
 
 ## 1. Kiến trúc tổng thể (3 dịch vụ)
 
