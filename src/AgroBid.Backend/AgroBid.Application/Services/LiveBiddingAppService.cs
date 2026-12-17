@@ -63,8 +63,10 @@ public class LiveBiddingAppService
         var effectiveMinStepPrice = Math.Max(session.MinStepPrice, configMinStepPrice);
         var dynamicSoftCloseSeconds = await _configService.GetConfigValueAsync<int>("SoftCloseSeconds", 30);
 
-        // 3. Kiểm tra bước giá tối thiểu chính xác tới từng đồng theo Max(session.MinStepPrice, config)
-        var minRequiredBid = session.CurrentHighestBid + effectiveMinStepPrice;
+        // 3. Đồng nhất với Domain (AuctionSession.cs): lượt đặt đầu cho phép bằng FloorPrice; từ lượt 2 trở đi cộng bước giá tối thiểu
+        var minRequiredBid = session.CurrentLeaderBuyerId.HasValue
+            ? session.CurrentHighestBid + effectiveMinStepPrice
+            : session.FloorPrice;
         if (request.BidAmount < minRequiredBid)
             throw new InvalidOperationException($"BR-03: Mức giá đặt ({request.BidAmount:N0} đ) phải tối thiểu từ {minRequiredBid:N0} đ.");
 

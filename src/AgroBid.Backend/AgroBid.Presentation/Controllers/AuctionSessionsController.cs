@@ -396,71 +396,8 @@ public class AuctionSessionsController : ControllerBase
         });
     }
 
-    [HttpPost("wallet/{userId:guid}/deposit")]
-    [Authorize(Roles = "Buyer,Farmer")]
-    public async Task<IActionResult> DepositToWallet(Guid userId, [FromBody] WalletTxRequest req)
-    {
-        if (User.GetUserId() != userId)
-            return Forbid();
-
-        if (req.Amount <= 0)
-            return BadRequest(new { Error = "Số tiền nạp phải lớn hơn 0." });
-
-        await SessionSharedHelpers.EnsureWalletExistsInDbAsync(_dbContext, userId, 0m);
-
-        await _dbContext.Database.ExecuteSqlRawAsync(
-            "UPDATE dbo.EscrowWallets SET AvailableBalance = AvailableBalance + {0}, UpdatedAtUtc = SYSUTCDATETIME() WHERE OwnerId = {1}",
-            req.Amount, userId);
-
-        var updated = await _dbContext.Database
-            .SqlQueryRaw<WalletRowDto>(
-                "SELECT Id, OwnerId, AvailableBalance, LockedBalance FROM dbo.EscrowWallets WHERE OwnerId = {0}",
-                userId)
-            .FirstAsync();
-
-        return Ok(new
-        {
-            AvailableBalance = updated.AvailableBalance,
-            LockedBalance = updated.LockedBalance,
-            Message = $"Đã nạp thành công {req.Amount:N0} VNĐ vào ví."
-        });
-    }
-
-    [HttpPost("wallet/{userId:guid}/withdraw")]
-    [Authorize(Roles = "Buyer,Farmer")]
-    public async Task<IActionResult> WithdrawFromWallet(Guid userId, [FromBody] WalletTxRequest req)
-    {
-        if (User.GetUserId() != userId)
-            return Forbid();
-
-        await SessionSharedHelpers.EnsureWalletExistsInDbAsync(_dbContext, userId, 0m);
-
-        var wallet = await _dbContext.Database
-            .SqlQueryRaw<WalletRowDto>(
-                "SELECT Id, OwnerId, AvailableBalance, LockedBalance FROM dbo.EscrowWallets WHERE OwnerId = {0}",
-                userId)
-            .FirstOrDefaultAsync();
-
-        if (wallet is null || wallet.AvailableBalance < req.Amount || req.Amount <= 0)
-            return BadRequest(new { Error = "Số dư khả dụng không đủ để thực hiện lệnh rút tiền." });
-
-        await _dbContext.Database.ExecuteSqlRawAsync(
-            "UPDATE dbo.EscrowWallets SET AvailableBalance = AvailableBalance - {0}, UpdatedAtUtc = SYSUTCDATETIME() WHERE OwnerId = {1}",
-            req.Amount, userId);
-
-        var updated = await _dbContext.Database
-            .SqlQueryRaw<WalletRowDto>(
-                "SELECT Id, OwnerId, AvailableBalance, LockedBalance FROM dbo.EscrowWallets WHERE OwnerId = {0}",
-                userId)
-            .FirstAsync();
-
-        return Ok(new
-        {
-            AvailableBalance = updated.AvailableBalance,
-            LockedBalance = updated.LockedBalance,
-            Message = $"Đã chuyển {req.Amount:N0} VNĐ về tài khoản ngân hàng liên kết."
-        });
-    }
+    // Các endpoint nạp/rút ví legacy đã bị gỡ bỏ để ngăn tự cộng tiền SQL và vượt qua Maker-Checker (M6-07/M6-07b).
+    // Toàn bộ luồng nạp/rút hiện đi qua /api/v1/wallet-payment/*.
 
     [HttpGet("wallets-summary")]
     [Authorize(Roles = "Admin")]

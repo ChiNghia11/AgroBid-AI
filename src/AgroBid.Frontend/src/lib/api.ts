@@ -727,20 +727,36 @@ export const agrobidApi = {
         body: JSON.stringify({ questionText, selectedPresetKey }),
       }
     ),
-  sendDirectSupport: (payload: {
-    threadId: string;
-    customerName: string;
-    customerPhone: string;
-    senderRole: "Customer" | "Admin";
-    messageText: string;
-  }) =>
-    apiFetch<SupportMessageItem>("/api/v1/market-support/chat/send", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  getSupportMessages: (threadId: string) =>
+  sendDirectSupport: (
+    payload: {
+      threadId: string;
+      customerName: string;
+      customerPhone: string;
+      senderRole: "Customer" | "Admin";
+      messageText: string;
+      threadToken?: string | null;
+    },
+    threadToken?: string | null
+  ) =>
+    apiFetch<SupportMessageItem & { threadToken?: string | null }>(
+      "/api/v1/market-support/chat/send",
+      {
+        method: "POST",
+        headers:
+          threadToken || payload.threadToken
+            ? { "X-Support-Thread-Token": (threadToken || payload.threadToken)! }
+            : undefined,
+        body: JSON.stringify(payload),
+      }
+    ),
+  getSupportMessages: (threadId: string, threadToken?: string | null) =>
     apiFetch<SupportMessageItem[]>(
-      `/api/v1/market-support/chat/messages/${encodeURIComponent(threadId)}`
+      `/api/v1/market-support/chat/messages/${encodeURIComponent(threadId)}`,
+      {
+        headers: threadToken
+          ? { "X-Support-Thread-Token": threadToken }
+          : undefined,
+      }
     ),
   getSupportThreads: () =>
     apiFetch<SupportThreadSummary[]>("/api/v1/market-support/chat/threads"),

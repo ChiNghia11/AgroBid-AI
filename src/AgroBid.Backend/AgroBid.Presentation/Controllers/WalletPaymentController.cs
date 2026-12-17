@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using AgroBid.Application.Interfaces;
 using AgroBid.Application.Services;
 using AgroBid.Infrastructure.Persistence;
@@ -377,6 +379,16 @@ public class WalletPaymentController : ControllerBase
         if (!User.IsInRole("Admin") && User.GetUserId() != tx.UserId)
             return Forbid();
 
+        // M6-03b: Chặn tự xác nhận nạp tiền ngoài chế độ Sandbox (chỉ Admin hoặc Webhook ngân hàng xác thực được phép ở Live)
+        var isSandboxMode = string.Equals(GetEscrowBankConfig().Mode, "Sandbox", StringComparison.OrdinalIgnoreCase);
+        if (!isSandboxMode && !User.IsInRole("Admin"))
+        {
+            return StatusCode(403, new
+            {
+                Error = "Tính năng tự xác nhận nạp tiền chỉ khả dụng ở môi trường Sandbox. Ở chế độ thực tế, hệ thống chỉ cộng tiền qua webhook ngân hàng đã xác thực."
+            });
+        }
+
         return await FinalizeDepositTransactionAsync(tx);
     }
 
@@ -491,11 +503,41 @@ public class WalletPaymentController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> ReceiveRealBankWebhook([FromBody] SePayWebhookPayload payload)
     {
+        // M6-04: Fail-closed nếu chưa cấu hình khóa SePay Apikey; xác thực constant-time
+        var expectedApiKey = Environment.GetEnvironmentVariable("AGROBID_SEPAY_API_KEY")
+            ?? _configuration["SePay:ApiKey"]
+            ?? _configuration["EscrowBank:SePayApiKey"];
+        if (string.IsNullOrWhiteSpace(expectedApiKey))
+        {
+            return StatusCode(503, new
+            {
+                Error = "Webhook SePay chưa được cấu hình khóa xác thực (SePay:ApiKey)."
+            });
+        }
+
+        var authHeader = Request.Headers.Authorization.ToString().Trim();
+        var providedKey = string.Empty;
+        if (authHeader.StartsWith("Apikey ", StringComparison.OrdinalIgnoreCase))
+            providedKey = authHeader["Apikey ".Length..].Trim();
+        else if (authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            providedKey = authHeader["Bearer ".Length..].Trim();
+
+        var expectedBytes = Encoding.UTF8.GetBytes(expectedApiKey.Trim());
+        var providedBytes = Encoding.UTF8.GetBytes(providedKey);
+        if (providedBytes.Length != expectedBytes.Length ||
+            !CryptographicOperations.FixedTimeEquals(providedBytes, expectedBytes))
+        {
+            return Unauthorized(new { Error = "Thiếu hoặc sai khóa xác thực Apikey của SePay." });
+        }
+
         await EnsureBankingTablesExistAsync();
 
         var content = (payload.Content ?? "").ToUpperInvariant();
+        if (!string.Equals(payload.TransferType?.Trim(), "in", StringComparison.OrdinalIgnoreCase))
+            return BadRequest(new { Success = false, Error = "Chỉ xử lý biến động tiền vào (transferType = 'in')." });
+
         if (payload.TransferAmount <= 0 || string.IsNullOrWhiteSpace(content))
-            return Ok(new { Success = false, Reason = "Invalid webhook payload" });
+            return BadRequest(new { Success = false, Error = "Dữ liệu webhook không hợp lệ." });
 
         if (!string.IsNullOrWhiteSpace(payload.ReferenceCode))
         {
@@ -518,6 +560,15 @@ public class WalletPaymentController : ControllerBase
         var matched = pendingTxs.FirstOrDefault(t => content.Contains(t.TransactionCode.ToUpperInvariant()));
         if (matched is null)
             return Ok(new { Success = false, Reason = "No matching TransactionCode found" });
+
+        if (payload.TransferAmount < matched.Amount)
+        {
+            return BadRequest(new
+            {
+                Success = false,
+                Error = $"Số tiền chuyển khoản ({payload.TransferAmount:N0} VNĐ) nhỏ hơn số tiền lệnh nạp ({matched.Amount:N0} VNĐ)."
+            });
+        }
 
         await FinalizeDepositTransactionAsync(matched, payload.ReferenceCode);
         return Ok(new { Success = true, MatchedTransactionCode = matched.TransactionCode });
@@ -581,14 +632,14 @@ public class WalletPaymentController : ControllerBase
         if (!queryDict.TryGetValue("vnp_TxnRef", out var txCode) || string.IsNullOrWhiteSpace(txCode))
             return BadRequest(new { Error = "Thiếu mã tham chiếu giao dịch vnp_TxnRef." });
 
-        var responseCode = queryDict.GetValueOrDefault("vnp_ResponseCode", "00");
+        var responseCode = queryDict.GetValueOrDefault("vnp_ResponseCode", "");
         var providedHash = queryDict.GetValueOrDefault("vnp_SecureHash", "");
-        var isSandboxBypass = string.Equals(queryDict.GetValueOrDefault("sandbox"), "true", StringComparison.OrdinalIgnoreCase);
 
-        if (!isSandboxBypass && !string.IsNullOrEmpty(providedHash) &&
+        // M6-05: Luôn bắt buộc chữ ký HMAC-SHA512 hợp lệ (không bỏ qua khi thiếu hash hoặc truyền ?sandbox=true)
+        if (string.IsNullOrWhiteSpace(providedHash) ||
             !_paymentGatewayService.VerifyVnPaySignature(queryDict, providedHash))
         {
-            return BadRequest(new { Error = "Chữ ký HMAC-SHA512 VNPay không hợp lệ." });
+            return BadRequest(new { Error = "Thiếu hoặc sai chữ ký HMAC-SHA512 VNPay." });
         }
 
         if (responseCode != "00")
@@ -603,6 +654,13 @@ public class WalletPaymentController : ControllerBase
 
         if (tx is null)
             return NotFound(new { Error = "Không tìm thấy giao dịch VNPay tương ứng." });
+
+        if (queryDict.TryGetValue("vnp_Amount", out var rawVnpAmount) &&
+            long.TryParse(rawVnpAmount, out var vnpAmountScaled) &&
+            vnpAmountScaled < (long)Math.Round(tx.Amount * 100m, MidpointRounding.AwayFromZero))
+        {
+            return BadRequest(new { Error = "Số tiền xác nhận từ VNPay không khớp với lệnh nạp." });
+        }
 
         return await FinalizeDepositTransactionAsync(tx);
     }
@@ -625,7 +683,9 @@ public class WalletPaymentController : ControllerBase
         var txId = Guid.NewGuid();
         var txCode = "MOMO" + Random.Shared.Next(100000, 999999);
         var orderInfo = $"Nap vi Escrow AgroBid {txCode}";
-        var redirectUrl = string.IsNullOrWhiteSpace(req.ReturnUrl) ? "http://localhost:3000/wallet" : req.ReturnUrl.Trim();
+        var redirectUrl = string.IsNullOrWhiteSpace(req.ReturnUrl)
+            ? $"{Request.Scheme}://{Request.Host}/wallet"
+            : req.ReturnUrl.Trim();
         var ipnUrl = $"{Request.Scheme}://{Request.Host}/api/v1/wallet-payment/momo-ipn";
 
         var gatewayOrder = _paymentGatewayService.CreateMoMoPaymentOrder(txCode, req.Amount, orderInfo, redirectUrl, ipnUrl);

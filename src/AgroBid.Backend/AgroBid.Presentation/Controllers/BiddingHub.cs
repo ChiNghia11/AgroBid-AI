@@ -12,8 +12,21 @@ namespace AgroBid.Presentation.Controllers;
 [AllowAnonymous]
 public class BiddingHub : Hub
 {
-    public async Task JoinAuctionRoom(string sessionId) =>
-        await Groups.AddToGroupAsync(Context.ConnectionId, sessionId);
+    public async Task JoinAuctionRoom(string sessionId)
+    {
+        if (!Guid.TryParse(sessionId, out var parsed))
+            throw new HubException("Mã phiên đấu giá không hợp lệ.");
+
+        await Groups.AddToGroupAsync(Context.ConnectionId, parsed.ToString());
+    }
+
+    [Authorize(Roles = "Admin")]
+    public async Task JoinAdminSupportGroup() =>
+        await Groups.AddToGroupAsync(Context.ConnectionId, "support:admins");
+
+    [Authorize(Roles = "Admin")]
+    public async Task LeaveAdminSupportGroup() =>
+        await Groups.RemoveFromGroupAsync(Context.ConnectionId, "support:admins");
 }
 
 public class SignalRAuctionNotifier(IHubContext<BiddingHub> hubContext) : IRealtimeAuctionNotifier

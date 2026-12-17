@@ -24,16 +24,10 @@ interface FeedDefinition {
 
 const RSS_FEEDS: FeedDefinition[] = [
   {
-    url: "https://nongnghiep.vn/thi-truong-nong-san.rss",
+    url: "https://nongnghiepmoitruong.vn/thi-truong-nong-san.rss",
     source: "Báo Nông nghiệp & Môi trường",
     sourceDomain: "nongnghiepmoitruong.vn",
     category: "Thị trường nông sản",
-  },
-  {
-    url: "https://nongnghiep.vn/trong-trot.rss",
-    source: "Báo Nông nghiệp & Môi trường",
-    sourceDomain: "nongnghiepmoitruong.vn",
-    category: "Trồng trọt & Kỹ thuật",
   },
   {
     url: "https://danviet.vn/rss/nha-nong-1009.rss",
@@ -42,10 +36,45 @@ const RSS_FEEDS: FeedDefinition[] = [
     category: "Nhà nông & Vùng trồng",
   },
   {
-    url: "https://vnexpress.net/rss/kinh-doanh.rss",
-    source: "VnExpress Kinh doanh",
-    sourceDomain: "vnexpress.net",
+    url: "https://vietnamnet.vn/rss/kinh-doanh.rss",
+    source: "VietNamNet Kinh doanh",
+    sourceDomain: "vietnamnet.vn",
+    category: "Thị trường nông sản",
+    requireAgriFilter: true,
+  },
+  {
+    url: "https://vneconomy.vn/tieu-diem.rss",
+    source: "VnEconomy",
+    sourceDomain: "vneconomy.vn",
     category: "Kinh tế nông nghiệp",
+    requireAgriFilter: true,
+  },
+  {
+    url: "https://tuoitre.vn/rss/kinh-doanh.rss",
+    source: "Báo Tuổi Trẻ",
+    sourceDomain: "tuoitre.vn",
+    category: "Kinh tế nông nghiệp",
+    requireAgriFilter: true,
+  },
+  {
+    url: "https://tuoitre.vn/rss/thoi-su.rss",
+    source: "Báo Tuổi Trẻ",
+    sourceDomain: "tuoitre.vn",
+    category: "Thời sự & Vùng trồng",
+    requireAgriFilter: true,
+  },
+  {
+    url: "https://thanhnien.vn/rss/kinh-te.rss",
+    source: "Báo Thanh Niên",
+    sourceDomain: "thanhnien.vn",
+    category: "Thị trường & Xuất khẩu",
+    requireAgriFilter: true,
+  },
+  {
+    url: "https://baochinhphu.vn/kinh-te.rss",
+    source: "Báo Chính phủ",
+    sourceDomain: "baochinhphu.vn",
+    category: "Chính sách nông nghiệp",
     requireAgriFilter: true,
   },
 ];
@@ -240,7 +269,8 @@ async function fetchSingleFeed(feed: FeedDefinition): Promise<AgriNewsItem[]> {
       "User-Agent": "Mozilla/5.0 (compatible; AgroBidPressReader/1.0)",
       Accept: "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
     },
-    signal: AbortSignal.timeout(5500),
+    signal: AbortSignal.timeout(7000),
+    redirect: "follow",
     cache: "no-store",
   });
 
@@ -249,7 +279,7 @@ async function fetchSingleFeed(feed: FeedDefinition): Promise<AgriNewsItem[]> {
   const itemMatches = xml.match(/<item\b[\s\S]*?<\/item>/gi) || [];
 
   const parsedItems: AgriNewsItem[] = [];
-  for (const block of itemMatches.slice(0, 18)) {
+  for (const block of itemMatches.slice(0, 120)) {
     const rawTitle = extractTag(block, "title");
     const rawLink = extractTag(block, "link");
     const rawDesc = extractTag(block, "description");

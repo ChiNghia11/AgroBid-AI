@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using AgroBid.Infrastructure.Persistence;
 using AgroBid.Presentation.Security;
 using Microsoft.AspNetCore.Authorization;
@@ -39,7 +41,13 @@ public record DirectSupportMessageRequest(
     string CustomerName,
     string CustomerPhone,
     string SenderRole,
-    string MessageText);
+    string MessageText,
+    string? ThreadToken = null);
+
+internal record SupportThreadTokenRow(
+    string ThreadId,
+    string AccessTokenHash,
+    Guid? OwnerUserId);
 
 public record SupportMessageDto(
     Guid Id,
@@ -98,7 +106,7 @@ public class MarketSupportController : ControllerBase
                     (CropCode, CropName, GrowingRegion, QualitySpec, MinPricePerKg, MaxPricePerKg, RequiredColdTempCelsius, HarvestSeasonInfo, CooperativeSource, ImageUrl)
                 VALUES
                     ('SAU_RIENG_RI6', N'Sầu riêng Ri6', N'Cai Lậy, Tiền Giang', N'Loại A (2–4 kg/trái, cơm vàng hạt lép)', 60000, 70000, 13.5, N'Rộ vụ chính T4–T6, vụ nghịch T10–T12', N'HTX Cai Lậy & Phong Điền cập nhật', './images/saurieng.jpg'),
-                    ('XOAI_HOA_LOC', N'Xoài cát Hòa Lộc', N'Cao Lãnh, Đồng Tháp', N'Loại A (350–500 g/trái, Brix ≥ 16%)', 28000, 35000, 12.5, N'Chính vụ T2–T5, vụ thu đông T10–T12', N'HTX Cao Lãnh cập nhật', './images/xoai.jpg'),
+                    ('XOAI_HOA_LOC', N'Xoài cát Hòa Lộc', N'Cao Lãnh, Đồng Tháp', N'Loại A (350–500 g/trái, Brix ≥ 16%)', 28000, 35000, 12.5, N'Chính vụ T2–T5, vụ thu đông T10–T12', N'HTX Cao Lãnh cập nhật', './images/xoaiA.jpg'),
                     ('BUOI_DA_XANH', N'Bưởi da xanh', N'Chợ Lách, Bến Tre', N'Loại A (1,2–1,6 kg/trái, ruột hồng đỏ)', 25000, 32000, 14.0, N'Thu hoạch quanh năm (Rộ nhất T8–T1)', N'HTX Chợ Lách cập nhật', './images/buoi.jpg'),
                     ('CAM_SANH_TRA_ON', N'Cam sành Trà Ôn', N'Trà Ôn, Vĩnh Long', N'Loại 1 (4–5 trái/kg, vỏ bóng mọng nước)', 12000, 16000, 11.5, N'Đang vào mùa (T3–T4 & T9–T11)', N'Liên hiệp HTX Trà Ôn cập nhật', './images/cam.jpg'),
                     ('DUA_HAU_KHONG_HAT', N'Dưa hấu không hạt', N'Long Mỹ, Hậu Giang', N'Loại 1 (2,5–4 kg/trái, ruột đỏ son)', 10000, 14000, 12.0, N'Đang vào mùa (T10–T3 năm sau)', N'HTX Long Mỹ cập nhật', './images/duahau.jpg');
@@ -118,6 +126,16 @@ public class MarketSupportController : ControllerBase
                     CustomerPhone NVARCHAR(50) NOT NULL,
                     SenderRole NVARCHAR(30) NOT NULL,
                     MessageText NVARCHAR(1000) NOT NULL,
+                    CreatedAtUtc DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+                );
+            END
+
+            IF OBJECT_ID('dbo.SupportThreadTokens', 'U') IS NULL
+            BEGIN
+                CREATE TABLE dbo.SupportThreadTokens (
+                    ThreadId NVARCHAR(100) PRIMARY KEY,
+                    AccessTokenHash NVARCHAR(128) NOT NULL,
+                    OwnerUserId UNIQUEIDENTIFIER NULL,
                     CreatedAtUtc DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
                 );
             END
@@ -299,6 +317,37 @@ public class MarketSupportController : ControllerBase
         return Ok(new { ReplyHtml = replyHtml, Timestamp = DateTime.UtcNow });
     }
 
+    private static string ComputeTokenHash(string rawToken)
+    {
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawToken));
+        return Convert.ToHexString(bytes);
+    }
+
+    private static bool VerifyTokenHash(string? providedToken, string storedHash)
+    {
+        if (string.IsNullOrWhiteSpace(providedToken) || string.IsNullOrWhiteSpace(storedHash))
+            return false;
+        var providedHashBytes = Encoding.UTF8.GetBytes(ComputeTokenHash(providedToken.Trim()));
+        var storedHashBytes = Encoding.UTF8.GetBytes(storedHash.Trim());
+        return providedHashBytes.Length == storedHashBytes.Length &&
+               CryptographicOperations.FixedTimeEquals(providedHashBytes, storedHashBytes);
+    }
+
+    private string? ReadProvidedThreadToken(string? bodyToken = null)
+    {
+        var headerToken = Request.Headers["X-Support-Thread-Token"].ToString().Trim();
+        if (!string.IsNullOrWhiteSpace(headerToken))
+            return headerToken;
+        return string.IsNullOrWhiteSpace(bodyToken) ? null : bodyToken.Trim();
+    }
+
+    private Task<SupportThreadTokenRow?> LoadThreadTokenRowAsync(string threadId) =>
+        _dbContext.Database
+            .SqlQueryRaw<SupportThreadTokenRow>(
+                "SELECT ThreadId, AccessTokenHash, OwnerUserId FROM dbo.SupportThreadTokens WHERE ThreadId = {0}",
+                threadId)
+            .FirstOrDefaultAsync();
+
     [HttpPost("chat/send")]
     [AllowAnonymous]
     public async Task<IActionResult> SendDirectMessage([FromBody] DirectSupportMessageRequest req)
@@ -308,13 +357,82 @@ public class MarketSupportController : ControllerBase
         if (string.IsNullOrWhiteSpace(req.MessageText))
             return BadRequest(new { Error = "Nội dung tin nhắn không được để trống." });
 
+        var isAdmin = User.IsInRole("Admin");
+        var currentUserId = User.GetUserId();
+        var isAuthenticated = currentUserId != Guid.Empty;
+
         // Chặn người dùng thường giả mạo tin nhắn với vai trò Admin
-        var role = string.Equals(req.SenderRole, "Admin", StringComparison.OrdinalIgnoreCase) && User.IsInRole("Admin")
+        var role = string.Equals(req.SenderRole, "Admin", StringComparison.OrdinalIgnoreCase) && isAdmin
             ? "Admin"
             : "Customer";
 
+        var threadId = string.IsNullOrWhiteSpace(req.ThreadId)
+            ? $"guest-{Convert.ToHexString(RandomNumberGenerator.GetBytes(12)).ToLowerInvariant()}"
+            : req.ThreadId.Trim();
+        if (threadId.Length > 100)
+            threadId = threadId[..100];
+
+        var providedToken = ReadProvidedThreadToken(req.ThreadToken);
+        string? issuedToken = null;
+
+        if (!isAdmin)
+        {
+            if (threadId.StartsWith("user-", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!isAuthenticated)
+                {
+                    return Unauthorized(new { Error = "Hội thoại gắn tài khoản thành viên yêu cầu đăng nhập." });
+                }
+
+                var userPhone = User.FindFirst("phone")?.Value?.Trim();
+                if (string.IsNullOrWhiteSpace(userPhone) ||
+                    !string.Equals(threadId, $"user-{userPhone}", StringComparison.OrdinalIgnoreCase))
+                {
+                    return StatusCode(403, new { Error = "Bạn không có quyền gửi tin vào hội thoại của tài khoản khác." });
+                }
+            }
+
+            var existingToken = await LoadThreadTokenRowAsync(threadId);
+            if (existingToken is null)
+            {
+                // Hội thoại cũ tồn tại trước khi có bảng token: chỉ Admin mới được tiếp tục để tránh chiếm quyền
+                var legacyCount = await _dbContext.Database
+                    .SqlQueryRaw<int>("SELECT COUNT(*) AS Value FROM dbo.SupportMessages WHERE ThreadId = {0}", threadId)
+                    .FirstOrDefaultAsync();
+                if (legacyCount > 0)
+                {
+                    return StatusCode(403, new { Error = "Hội thoại này đã tồn tại. Vui lòng khởi tạo phiên hỗ trợ mới." });
+                }
+
+                issuedToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
+                var tokenHash = ComputeTokenHash(issuedToken);
+                if (isAuthenticated)
+                {
+                    await _dbContext.Database.ExecuteSqlRawAsync(@"
+                        INSERT INTO dbo.SupportThreadTokens (ThreadId, AccessTokenHash, OwnerUserId, CreatedAtUtc)
+                        VALUES ({0}, {1}, {2}, SYSUTCDATETIME())",
+                        threadId, tokenHash, currentUserId);
+                }
+                else
+                {
+                    await _dbContext.Database.ExecuteSqlRawAsync(@"
+                        INSERT INTO dbo.SupportThreadTokens (ThreadId, AccessTokenHash, OwnerUserId, CreatedAtUtc)
+                        VALUES ({0}, {1}, NULL, SYSUTCDATETIME())",
+                        threadId, tokenHash);
+                }
+            }
+            else
+            {
+                var isOwner = isAuthenticated && existingToken.OwnerUserId.HasValue && existingToken.OwnerUserId.Value == currentUserId;
+                var hasValidToken = VerifyTokenHash(providedToken, existingToken.AccessTokenHash);
+                if (!isOwner && !hasValidToken)
+                {
+                    return StatusCode(403, new { Error = "Bạn không có quyền gửi tin vào hội thoại hỗ trợ này." });
+                }
+            }
+        }
+
         var msgId = Guid.NewGuid();
-        var threadId = string.IsNullOrWhiteSpace(req.ThreadId) ? "guest-default" : req.ThreadId.Trim();
         var name = string.IsNullOrWhiteSpace(req.CustomerName) ? "Khách hàng ĐBSCL" : req.CustomerName.Trim();
         var phone = string.IsNullOrWhiteSpace(req.CustomerPhone) ? "Chưa cung cấp SĐT" : req.CustomerPhone.Trim();
 
@@ -323,7 +441,7 @@ public class MarketSupportController : ControllerBase
             VALUES ({0}, {1}, {2}, {3}, {4}, {5}, SYSUTCDATETIME())",
             msgId, threadId, name, phone, role, req.MessageText.Trim());
 
-        var payload = new
+        var eventPayload = new
         {
             Id = msgId,
             ThreadId = threadId,
@@ -334,21 +452,73 @@ public class MarketSupportController : ControllerBase
             CreatedAtUtc = DateTime.UtcNow
         };
 
-        await _hubContext.Clients.All.SendAsync("SupportMessageEvent", payload);
-        return Ok(payload);
+        // M4-09: Chỉ gửi tới group riêng của hội thoại và group Admin, tuyệt đối không phát Clients.All lộ SĐT
+        await _hubContext.Clients.Group($"support:{threadId}").SendAsync("SupportMessageEvent", eventPayload);
+        await _hubContext.Clients.Group("support:admins").SendAsync("SupportMessageEvent", eventPayload);
+
+        return Ok(new
+        {
+            eventPayload.Id,
+            eventPayload.ThreadId,
+            eventPayload.CustomerName,
+            eventPayload.CustomerPhone,
+            eventPayload.SenderRole,
+            eventPayload.MessageText,
+            eventPayload.CreatedAtUtc,
+            ThreadToken = issuedToken
+        });
     }
 
     [HttpGet("chat/messages/{threadId}")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetThreadMessages(string threadId)
     {
         await EnsureSupportTablesAndSeedAsync();
+
+        var normalizedThread = (threadId ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(normalizedThread))
+            return BadRequest(new { Error = "Thiếu mã hội thoại hỗ trợ." });
+
+        var isAdmin = User.IsInRole("Admin");
+        var currentUserId = User.GetUserId();
+        var isAuthenticated = currentUserId != Guid.Empty;
+        var providedToken = ReadProvidedThreadToken();
+
+        if (!isAdmin)
+        {
+            var tokenRow = await LoadThreadTokenRowAsync(normalizedThread);
+            if (tokenRow is null)
+            {
+                if (!isAuthenticated)
+                    return Unauthorized(new { Error = "Vui lòng gửi tin nhắn hoặc đăng nhập để truy cập hội thoại hỗ trợ." });
+
+                // Người dùng đã đăng nhập mở tab chat trước khi gửi tin đầu tiên -> trả rỗng cho chính thread chưa tồn tại
+                var hasAnyLegacy = await _dbContext.Database
+                    .SqlQueryRaw<int>("SELECT COUNT(*) AS Value FROM dbo.SupportMessages WHERE ThreadId = {0}", normalizedThread)
+                    .FirstOrDefaultAsync();
+                if (hasAnyLegacy > 0)
+                    return StatusCode(403, new { Error = "Bạn không có quyền xem hội thoại hỗ trợ này." });
+
+                return Ok(Array.Empty<SupportMessageDto>());
+            }
+
+            var isOwner = isAuthenticated && tokenRow.OwnerUserId.HasValue && tokenRow.OwnerUserId.Value == currentUserId;
+            var hasValidToken = VerifyTokenHash(providedToken, tokenRow.AccessTokenHash);
+            if (!isOwner && !hasValidToken)
+            {
+                return isAuthenticated
+                    ? StatusCode(403, new { Error = "Bạn không có quyền xem hội thoại hỗ trợ này." })
+                    : Unauthorized(new { Error = "Thiếu hoặc sai mã xác thực hội thoại hỗ trợ." });
+            }
+        }
+
         var msgs = await _dbContext.Database
             .SqlQueryRaw<SupportMessageDto>(
                 @"SELECT Id, ThreadId, CustomerName, CustomerPhone, SenderRole, MessageText, CreatedAtUtc
                   FROM dbo.SupportMessages
                   WHERE ThreadId = {0}
                   ORDER BY CreatedAtUtc ASC",
-                threadId.Trim())
+                normalizedThread)
             .ToListAsync();
 
         return Ok(msgs);

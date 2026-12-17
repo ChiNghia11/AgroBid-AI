@@ -178,14 +178,14 @@ export default function AdminSessionsPage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="bg-[#F6F8F4] border-b border-[#DCE3D7] text-stone-600">
-                  <th className="py-3 px-4 font-bold">Mã phiên / Nông sản</th>
-                  <th className="py-3 px-4 font-bold">Sản lượng</th>
-                  <th className="py-3 px-4 font-bold">Giá sàn</th>
-                  <th className="py-3 px-4 font-bold">Giá cao nhất</th>
-                  <th className="py-3 px-4 font-bold">Người dẫn đầu</th>
-                  <th className="py-3 px-4 font-bold">Kết thúc dự kiến</th>
-                  <th className="py-3 px-4 font-bold">Trạng thái</th>
-                  <th className="py-3 px-4 font-bold text-right">Thao tác</th>
+                  <th className="py-3 px-3 font-bold">Mã phiên / Nông sản</th>
+                  <th className="py-3 px-3 font-bold whitespace-nowrap">Sản lượng</th>
+                  <th className="py-3 px-3 font-bold whitespace-nowrap">Giá sàn</th>
+                  <th className="py-3 px-3 font-bold whitespace-nowrap">Giá cao nhất</th>
+                  <th className="py-3 px-3 font-bold">Người dẫn đầu</th>
+                  <th className="py-3 px-3 font-bold whitespace-nowrap">Kết thúc</th>
+                  <th className="py-3 px-3 font-bold whitespace-nowrap">Trạng thái</th>
+                  <th className="py-3 px-3 font-bold text-right whitespace-nowrap">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
@@ -202,27 +202,27 @@ export default function AdminSessionsPage() {
                       s.status === "LiveBidding" || s.status === "SoftCloseExtended";
                     return (
                       <tr key={s.sessionId} className="hover:bg-stone-50/70">
-                        <td className="py-3 px-4">
+                        <td className="py-3 px-3">
                           <div className="font-bold text-[#143D28]">{s.cropName}</div>
                           <div className="font-mono text-[11px] text-stone-400">
                             #{s.sessionId.slice(0, 8).toUpperCase()}
                           </div>
                         </td>
-                        <td className="py-3 px-4 font-medium">
+                        <td className="py-3 px-3 font-medium whitespace-nowrap tabular-nums">
                           {formatNumber(s.estimatedWeightKg)} kg
                         </td>
-                        <td className="py-3 px-4 text-stone-600">
+                        <td className="py-3 px-3 text-stone-600 whitespace-nowrap tabular-nums">
                           {formatVnd(s.floorPrice)}
                         </td>
-                        <td className="py-3 px-4 font-bold text-[#1F6A43]">
+                        <td className="py-3 px-3 font-bold text-[#1F6A43] whitespace-nowrap tabular-nums">
                           {s.currentHighestBid > 0
                             ? formatVnd(s.currentHighestBid)
-                            : "Chưa có lượt đặt"}
+                            : "Chưa có"}
                         </td>
-                        <td className="py-3 px-4 text-stone-700">
+                        <td className="py-3 px-3 text-stone-700">
                           {s.leaderBuyerName || "—"}
                         </td>
-                        <td className="py-3 px-4 text-stone-500">
+                        <td className="py-3 px-3 text-stone-500 whitespace-nowrap">
                           <div>{formatDateTime(s.endTimeUtc)}</div>
                           {s.softCloseExtensionCount > 0 && (
                             <span className="text-[10px] text-amber-700 font-semibold">
@@ -230,30 +230,33 @@ export default function AdminSessionsPage() {
                             </span>
                           )}
                         </td>
-                        <td className="py-3 px-4">
+                        <td className="py-3 px-3">
                           <span
-                            className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${badge.cls}`}
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${badge.cls}`}
                           >
                             {badge.text}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center gap-1.5">
+                        <td className="py-3 px-3 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1">
                             <Link
                               href={`/auction/${s.sessionId}`}
-                              className="px-2.5 py-1.5 rounded-lg border border-stone-200 hover:bg-stone-100 text-stone-700 font-semibold inline-flex items-center gap-1"
+                              title="Mở phòng đấu giá"
+                              className="px-2 py-1.5 rounded-lg border border-stone-200 hover:bg-stone-100 text-stone-700 font-semibold inline-flex items-center gap-1"
                             >
-                              <span>Xem phòng</span>
+                              <span>Xem</span>
                               <ExternalLink className="w-3 h-3" />
                             </Link>
                             {isLive && (
                               <button
                                 type="button"
+                                title="Đóng khẩn cấp phiên đấu giá"
+                                aria-label="Đóng khẩn cấp phiên đấu giá"
                                 onClick={() => setCancelTarget(s)}
-                                className="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 font-semibold inline-flex items-center gap-1 transition cursor-pointer"
+                                className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 font-semibold inline-flex items-center gap-1 transition cursor-pointer"
                               >
                                 <ShieldAlert className="w-3 h-3" />
-                                <span>Đóng khẩn cấp</span>
+                                <span>Đóng</span>
                               </button>
                             )}
                           </div>

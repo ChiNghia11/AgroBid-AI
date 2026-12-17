@@ -110,7 +110,9 @@ export function LiveBiddingRoom({ sessionId }: LiveBiddingRoomProps) {
 
         const step = Math.max(data.minStepPrice, 200000);
         minStepRef.current = step;
-        const nextMinBid = data.currentHighestBid + step;
+        const nextMinBid = data.leaderBuyerId
+          ? data.currentHighestBid + step
+          : data.floorPrice;
         setBidAmountInput((prev) => (prev < nextMinBid ? nextMinBid : prev));
 
         if (data.status === "Completed") {
@@ -363,7 +365,9 @@ export function LiveBiddingRoom({ sessionId }: LiveBiddingRoomProps) {
 
   const weightKg = session?.estimatedWeightKg || 1000;
   const minStep = Math.max(session?.minStepPrice || 200000, 200000);
-  const minimumNextBid = (session?.currentHighestBid || 0) + minStep;
+  const minimumNextBid = session?.leaderBuyerId
+    ? (session.currentHighestBid || 0) + minStep
+    : session?.floorPrice || 0;
   const currentUnitPrice = Math.round(
     (session?.currentHighestBid || 0) / Math.max(1, weightKg)
   );

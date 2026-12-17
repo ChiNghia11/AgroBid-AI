@@ -208,6 +208,10 @@ public static class DatabaseBootstrapInitializer
             DELETE FROM dbo.AuctionSessions;
             DELETE FROM dbo.AiQualityPassports;
             DELETE FROM dbo.AuctionLots;
+            IF OBJECT_ID('dbo.SupportMessages', 'U') IS NOT NULL
+                DELETE FROM dbo.SupportMessages;
+            IF OBJECT_ID('dbo.SupportThreadTokens', 'U') IS NOT NULL
+                DELETE FROM dbo.SupportThreadTokens;
             IF OBJECT_ID('dbo.ColdChainDispatches', 'U') IS NOT NULL
                 DELETE FROM dbo.ColdChainDispatches;
             DELETE FROM dbo.EscrowWallets;

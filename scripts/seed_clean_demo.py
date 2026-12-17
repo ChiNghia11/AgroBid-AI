@@ -241,6 +241,7 @@ IF OBJECT_ID('dbo.ColdChainDispatches','U') IS NOT NULL DELETE FROM dbo.ColdChai
 IF OBJECT_ID('dbo.WithdrawalRequests','U') IS NOT NULL DELETE FROM dbo.WithdrawalRequests;
 IF OBJECT_ID('dbo.WalletTransactions','U') IS NOT NULL DELETE FROM dbo.WalletTransactions;
 IF OBJECT_ID('dbo.LinkedBankAccounts','U') IS NOT NULL DELETE FROM dbo.LinkedBankAccounts;
+IF OBJECT_ID('dbo.SupportThreadTokens','U') IS NOT NULL DELETE FROM dbo.SupportThreadTokens;
 IF OBJECT_ID('dbo.SupportMessages','U') IS NOT NULL DELETE FROM dbo.SupportMessages;
 IF OBJECT_ID('dbo.OutboxMessages','U') IS NOT NULL DELETE FROM dbo.OutboxMessages;
 

@@ -167,7 +167,7 @@ export default function AdminUsersPage() {
                       </td>
                       <td className="py-3 px-4">
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${roleBadgeClass(
+                          className={`inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-bold ${roleBadgeClass(
                             u.role
                           )}`}
                         >
@@ -179,7 +179,7 @@ export default function AdminUsersPage() {
                       </td>
                       <td className="py-3 px-4">
                         {u.isKycVerified ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                          <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold whitespace-nowrap">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Đã xác thực
                           </span>

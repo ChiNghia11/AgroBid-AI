@@ -233,6 +233,45 @@ public class AgroBidBusinessRulesTests
         Assert.Equal(2, fakeOutbox.Events.Count);
     }
 
+    [Fact(DisplayName = "BID-01b (M5-05): LiveBiddingAppService cho phép lượt đầu đặt đúng FloorPrice và lượt 2 cộng bước giá")]
+    public async Task BID01b_LiveBiddingAppService_FirstBidAtFloorPrice_ShouldMatchDomainRule()
+    {
+        var now = DateTime.UtcNow;
+        var farmerId = Guid.NewGuid();
+        var buyerA = Guid.NewGuid();
+        var buyerB = Guid.NewGuid();
+
+        var lot = new AuctionLot(farmerId, "Sầu riêng Ri6", 500m, "10.4055,106.1189", 13.5m, now.AddHours(-1), 48);
+        var session = new AuctionSession(lot.Id, 32_500_000m, 330_000m, now, now.AddMinutes(30), lot.GetFreshnessWindow());
+        var walletA = new EscrowWallet(buyerA, 20_000_000m);
+        var walletB = new EscrowWallet(buyerB, 20_000_000m);
+
+        var svc = new LiveBiddingAppService(
+            new LocalDistributedLockManager(),
+            new InMemoryAuctionBiddingRepo(lot, session, walletA, walletB),
+            new FakeRealtimeNotifier(),
+            new FakeSystemConfigService(),
+            new FakeOutboxWriter());
+
+        // Thấp hơn FloorPrice 1 đ -> bị chặn
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            svc.PlaceRealTimeBidAsync(session.Id, new PlaceBidRequestDto(buyerA, 32_499_999m, "Buyer")));
+
+        // Đúng bằng FloorPrice (chưa có người dẫn đầu) -> hợp lệ, khóa 10% = 3.250.000 đ
+        await svc.PlaceRealTimeBidAsync(session.Id, new PlaceBidRequestDto(buyerA, 32_500_000m, "Buyer"));
+        Assert.Equal(3_250_000m, walletA.LockedBalance);
+        Assert.Equal(buyerA, session.CurrentLeaderBuyerId);
+
+        // Lượt 2 thiếu 1 đ so với bước giá 330.000 -> bị chặn
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            svc.PlaceRealTimeBidAsync(session.Id, new PlaceBidRequestDto(buyerB, 32_829_999m, "Buyer")));
+
+        // Lượt 2 đúng FloorPrice + 330.000 -> hợp lệ & hoàn cọc BuyerA
+        await svc.PlaceRealTimeBidAsync(session.Id, new PlaceBidRequestDto(buyerB, 32_830_000m, "Buyer"));
+        Assert.Equal(0m, walletA.LockedBalance);
+        Assert.Equal(3_283_000m, walletB.LockedBalance);
+    }
+
     [Fact(DisplayName = "Outbox Pattern: Sự kiện Transactional Outbox ghi nhận retry và đánh dấu hoàn tất chính xác")]
     public void OutboxMessage_Lifecycle_ShouldTrackRetriesAndCompletion()
     {

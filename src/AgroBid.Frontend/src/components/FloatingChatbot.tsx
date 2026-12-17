@@ -23,9 +23,17 @@ export function FloatingChatbot() {
     if (typeof window === "undefined") return "guest-thread";
     const saved = localStorage.getItem("agrobid_support_thread");
     if (saved) return saved;
-    const generated = `guest-${Math.random().toString(36).slice(2, 9)}`;
+    const rand =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID().replace(/-/g, "").slice(0, 16)
+        : Math.random().toString(36).slice(2, 12);
+    const generated = `guest-${rand}`;
     localStorage.setItem("agrobid_support_thread", generated);
     return generated;
+  });
+  const [guestThreadToken, setGuestThreadToken] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    return localStorage.getItem("agrobid_support_thread_token");
   });
 
   const [botMsgs, setBotMsgs] = useState<
@@ -41,15 +49,16 @@ export function FloatingChatbot() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const threadId = user?.phoneNumber ? `user-${user.phoneNumber}` : guestThreadId;
+  const activeThreadToken = user?.phoneNumber ? null : guestThreadToken;
 
   useEffect(() => {
-    if (open && mode === "ADMIN") {
+    if (open && mode === "ADMIN" && (user?.phoneNumber || activeThreadToken)) {
       agrobidApi
-        .getSupportMessages(threadId)
+        .getSupportMessages(threadId, activeThreadToken)
         .then(setDirectMsgs)
         .catch(() => {});
     }
-  }, [open, mode, threadId]);
+  }, [open, mode, threadId, user?.phoneNumber, activeThreadToken]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -83,14 +92,24 @@ export function FloatingChatbot() {
       await askBot(text);
     } else {
       try {
-        await agrobidApi.sendDirectSupport({
-          threadId,
-          customerName: user?.fullName || guestName.trim() || "Khách vãng lai",
-          customerPhone: user?.phoneNumber || guestPhone.trim() || "Chưa cung cấp",
-          senderRole: "Customer",
-          messageText: text,
-        });
-        const refreshed = await agrobidApi.getSupportMessages(threadId);
+        const sent = await agrobidApi.sendDirectSupport(
+          {
+            threadId,
+            customerName: user?.fullName || guestName.trim() || "Khách vãng lai",
+            customerPhone: user?.phoneNumber || guestPhone.trim() || "Chưa cung cấp",
+            senderRole: "Customer",
+            messageText: text,
+            threadToken: activeThreadToken,
+          },
+          activeThreadToken
+        );
+        let tokenToUse = activeThreadToken;
+        if (!user?.phoneNumber && sent.threadToken) {
+          tokenToUse = sent.threadToken;
+          setGuestThreadToken(sent.threadToken);
+          localStorage.setItem("agrobid_support_thread_token", sent.threadToken);
+        }
+        const refreshed = await agrobidApi.getSupportMessages(sent.threadId || threadId, tokenToUse);
         setDirectMsgs(refreshed);
       } catch {
         // Ignore transient network errors
