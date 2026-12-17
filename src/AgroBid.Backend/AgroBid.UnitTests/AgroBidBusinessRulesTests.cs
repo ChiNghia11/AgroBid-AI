@@ -1,3 +1,5 @@
+using System.Net;
+using System.Text.Json;
 using AgroBid.Application.Interfaces;
 using AgroBid.Application.Services;
 using AgroBid.Domain.Common;
@@ -5,6 +7,7 @@ using AgroBid.Domain.Entities;
 using AgroBid.Domain.ValueObjects;
 using AgroBid.Infrastructure.Services;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace AgroBid.UnitTests;
@@ -433,5 +436,205 @@ public class AgroBidBusinessRulesTests
         public IEnumerable<IConfigurationSection> GetChildren() => Array.Empty<IConfigurationSection>();
         public Microsoft.Extensions.Primitives.IChangeToken GetReloadToken() => throw new NotImplementedException();
         public IConfigurationSection GetSection(string key) => throw new NotImplementedException();
+    }
+
+    // =========================================================================
+    // OPS-04: ĐIỀU PHỐI CHUYẾN XE LẠNH GHÉP TUYẾN MỨC 2 (2-OPT + OSRM FALLBACK)
+    // =========================================================================
+
+    [Fact(DisplayName = "OPS-04a: Gom cụm hợp lệ khi chênh lệch nhiệt độ <= 2.0°C (kể cả biên 2.0°C) và trong tải trọng")]
+    public void OPS04_ColdChainDispatch_CompatibleLotsWithin2C_ShouldSucceed()
+    {
+        var dispatch = new ColdChainDispatch(Guid.NewGuid(), "65c-12345", maxCapacityKg: 5000m);
+        Assert.Equal("65C-12345", dispatch.VehiclePlateNumber);
+
+        var cam = new AuctionLot(Guid.NewGuid(), "Cam sành Trà Ôn", 1000m, "9.9675,105.9206", 11.5m, DateTime.UtcNow, 72);
+        var xoai = new AuctionLot(Guid.NewGuid(), "Xoài cát Hòa Lộc", 800m, "10.4578,105.6325", 12.5m, DateTime.UtcNow, 72);
+        var saurieng = new AuctionLot(Guid.NewGuid(), "Sầu riêng Ri6", 1200m, "10.4055,106.1189", 13.5m, DateTime.UtcNow, 72);
+
+        dispatch.AddCompatibleLot(cam);
+        dispatch.AddCompatibleLot(xoai);
+        dispatch.AddCompatibleLot(saurieng); // 13.5 - 11.5 = 2.0°C (đúng biên cho phép)
+
+        Assert.Equal(3, dispatch.LotCount);
+        Assert.Equal(3000m, dispatch.TotalWeightKg);
+        Assert.Equal(12.5m, dispatch.TargetTempCelsius);
+        Assert.Equal(12.5m, dispatch.CurrentMeasuredTemp);
+    }
+
+    [Fact(DisplayName = "OPS-04b: Chặn ghép Cam (11.5°C) + Bưởi (14.0°C) vì lệch 2.5°C > 2.0°C và tự tách cụm")]
+    public void OPS04_ColdChainDispatch_TemperatureSpreadAbove2C_ShouldRejectAndSplit()
+    {
+        var dispatch = new ColdChainDispatch(Guid.NewGuid(), "65C-99999", maxCapacityKg: 5000m);
+        dispatch.AddCompatibleLotSpec(11.5m, 1000m, "Cam sành Trà Ôn");
+
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            dispatch.AddCompatibleLotSpec(14.0m, 1200m, "Bưởi da xanh"));
+        Assert.Contains("OPS-04", ex.Message);
+        Assert.Contains("2.5", ex.Message);
+
+        var planner = new ColdChainDispatchPlanner(new FakeRoadRouteClient(_ => Task.FromResult<RoadRouteResult?>(null)));
+        var candidates = new List<ColdChainLotCandidate>
+        {
+            MakeCandidate("Cam sành Trà Ôn", 1000m, 11.5m, "9.9675,105.9206"),
+            MakeCandidate("Xoài cát Hòa Lộc", 800m, 12.5m, "10.4578,105.6325"),
+            MakeCandidate("Bưởi da xanh", 1200m, 14.0m, "10.2564,106.1322")
+        };
+
+        var plan = planner.SuggestClusters(candidates, maxWeightKg: 5000m);
+        Assert.Equal(2, plan.Suggestions.Count);
+        Assert.Equal(2, plan.Suggestions[0].LotCount); // Cam + Xoài
+        Assert.True(plan.Suggestions[0].IsConsolidated);
+        Assert.Equal(1, plan.Suggestions[1].LotCount); // Bưởi tách riêng
+        Assert.Equal("Bưởi da xanh", plan.Suggestions[1].Stops[0].CropName);
+        Assert.DoesNotContain("waypoints=", plan.Suggestions[1].GoogleMapsUrl);
+        Assert.Contains("waypoints=", plan.Suggestions[0].GoogleMapsUrl);
+    }
+
+    [Fact(DisplayName = "OPS-04c: Chặn và tách cụm khi vượt quá tải trọng tối đa xe lạnh")]
+    public void OPS04_ColdChainDispatch_ExceedsMaxCapacity_ShouldRejectAndSplit()
+    {
+        var dispatch = new ColdChainDispatch(Guid.NewGuid(), "65C-54321", maxCapacityKg: 5000m);
+        dispatch.AddCompatibleLotSpec(12.5m, 3000m, "Xoài lô 1");
+
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            dispatch.AddCompatibleLotSpec(12.5m, 2500m, "Xoài lô 2"));
+        Assert.Contains("OPS-04", ex.Message);
+
+        var planner = new ColdChainDispatchPlanner(new FakeRoadRouteClient(_ => Task.FromResult<RoadRouteResult?>(null)));
+        var candidates = new List<ColdChainLotCandidate>
+        {
+            MakeCandidate("Xoài lô 1", 3000m, 12.5m, "10.4578,105.6325"),
+            MakeCandidate("Xoài lô 2", 2500m, 12.5m, "10.4055,106.1189"),
+            MakeCandidate("Xoài siêu trọng", 6000m, 12.5m, "10.2564,106.1322")
+        };
+
+        var plan = planner.SuggestClusters(candidates, maxWeightKg: 5000m);
+        Assert.Equal(2, plan.Suggestions.Count);
+        Assert.All(plan.Suggestions, c => Assert.True(c.TotalWeightKg <= 5000m));
+        Assert.Single(plan.OversizedLots);
+        Assert.Equal("Xoài siêu trọng", plan.OversizedLots[0].CropName);
+    }
+
+    [Fact(DisplayName = "OPS-04d: Cải tiến 2-Opt đường mở (neo Cần Thơ) phải khử giao cắt và rút ngắn quãng đường")]
+    public void OPS04_ColdChainPlanner_OpenPathTwoOpt_ShouldRemoveCrossingAndReduceDistance()
+    {
+        var depot = ColdChainDispatchPlanner.DefaultCanThoDepot.ToCoordinate();
+        // Thứ tự cố tình đi chữ X (giao cắt và vòng vèo)
+        var crossed = new List<(string Name, GeoCoordinate Coord)>
+        {
+            ("A", new GeoCoordinate(10.05, 106.15)),
+            ("C", new GeoCoordinate(10.65, 106.15)),
+            ("B", new GeoCoordinate(10.05, 105.85)),
+            ("D", new GeoCoordinate(10.65, 106.45)),
+        };
+
+        var beforeKm = ColdChainDispatchPlanner.ComputeOpenPathDistanceKm(depot, crossed.Select(x => x.Coord).ToList());
+        var optimized = ColdChainDispatchPlanner.OptimizeOpenPathWithTwoOpt(depot, crossed, x => x.Coord);
+        var afterKm = ColdChainDispatchPlanner.ComputeOpenPathDistanceKm(depot, optimized.Select(x => x.Coord).ToList());
+
+        Assert.True(afterKm < beforeKm, $"2-Opt phải rút ngắn quãng đường (trước={beforeKm:F2} km, sau={afterKm:F2} km).");
+        Assert.Equal("B", optimized[0].Name);
+        Assert.Equal("D", optimized[^1].Name);
+    }
+
+    [Fact(DisplayName = "OPS-04e: RecordTemperatureReading cảnh báo khi lệch > 2.0°C so với bất kỳ lô nào dù gần Target")]
+    public void OPS04_ColdChainDispatch_RecordTemperature_ShouldAlertPerLotDeviation()
+    {
+        var dispatch = new ColdChainDispatch(Guid.NewGuid(), "65C-22222", maxCapacityKg: 5000m);
+        dispatch.AddCompatibleLotSpec(12.5m, 800m, "Xoài cát Hòa Lộc");
+        dispatch.AddCompatibleLotSpec(14.0m, 1200m, "Bưởi da xanh");
+        Assert.Equal(13.25m, dispatch.TargetTempCelsius);
+
+        // 13.5°C -> cách Xoài 1.0°C, cách Bưởi 0.5°C -> an toàn (true)
+        Assert.True(dispatch.RecordTemperatureReading(13.5m));
+
+        // 15.0°C -> chỉ cách Target 1.75°C (<= 2.0°C) nhưng cách Xoài 2.5°C (> 2.0°C) -> phải bật cảnh báo (false)
+        var eval = dispatch.RecordTemperatureReadingWithDetail(15.0m);
+        Assert.True(eval.IsAlert);
+        Assert.Equal(12.5m, eval.OffendingLotTempCelsius);
+        Assert.Equal(2.5m, eval.MaxDeviationFromLotCelsius);
+        Assert.False(dispatch.RecordTemperatureReading(15.0m));
+
+        // 11.5°C -> cách Bưởi 2.5°C -> phải bật cảnh báo
+        Assert.False(dispatch.RecordTemperatureReading(11.5m));
+    }
+
+    [Fact(DisplayName = "OPS-04f: Fallback êm về HaversineFallback khi OSRM lỗi/timeout và trả đúng OSRM khi thành công")]
+    public async Task OPS04_ColdChainPlanner_OsrmFallbackAndSuccess_ShouldWorkWithoutThrowing()
+    {
+        var cam = MakeCandidate("Cam sành Trà Ôn", 1000m, 11.5m, "9.9675,105.9206");
+        var dispatch = new ColdChainDispatch(Guid.NewGuid(), "65C-77777");
+        dispatch.AddCompatibleLotSpec(cam.RequiredColdTempCelsius, cam.EstimatedWeightKg, cam.CropName);
+
+        // 1. OSRM ném TaskCanceledException (mô phỏng quá timeout 2.5s)
+        var failingPlanner = new ColdChainDispatchPlanner(
+            new FakeRoadRouteClient(_ => throw new TaskCanceledException("Simulated timeout")));
+        var fallback = await failingPlanner.BuildOptimizedRouteAsync(dispatch, [cam]);
+
+        Assert.Equal(ColdChainDispatchPlanner.RouteSourceHaversine, fallback.RouteSource);
+        Assert.Null(fallback.EstimatedDurationMinutes);
+        Assert.True(fallback.TotalDistanceKm > 0);
+        Assert.DoesNotContain("waypoints=", fallback.GoogleMapsUrl);
+        using (var doc = JsonDocument.Parse(fallback.OptimizedRouteGeoJson))
+        {
+            Assert.Equal("FeatureCollection", doc.RootElement.GetProperty("type").GetString());
+            Assert.Equal("HaversineFallback", doc.RootElement.GetProperty("properties").GetProperty("routeSource").GetString());
+        }
+
+        // 2. OSRM trả về tuyến đường bộ hợp lệ
+        var okPlanner = new ColdChainDispatchPlanner(new FakeRoadRouteClient(_ =>
+            Task.FromResult<RoadRouteResult?>(new RoadRouteResult(
+                DistanceKm: 34.8,
+                DurationMinutes: 52.0,
+                GeoJsonLineCoordinates: [[105.7469, 10.0452], [105.85, 10.01], [105.9206, 9.9675]]))));
+        var dispatch2 = new ColdChainDispatch(Guid.NewGuid(), "65C-88888");
+        dispatch2.AddCompatibleLotSpec(cam.RequiredColdTempCelsius, cam.EstimatedWeightKg, cam.CropName);
+        var osrmBuilt = await okPlanner.BuildOptimizedRouteAsync(dispatch2, [cam]);
+
+        Assert.Equal(ColdChainDispatchPlanner.RouteSourceOsrm, osrmBuilt.RouteSource);
+        Assert.Equal(34.8, osrmBuilt.TotalDistanceKm);
+        Assert.Equal(52.0, osrmBuilt.EstimatedDurationMinutes);
+
+        // 3. OsrmRoadRouteClient thật gặp HTTP 503 phải trả null an toàn (không ném exception)
+        using var httpClient = new HttpClient(new FakeStatusHttpHandler(HttpStatusCode.ServiceUnavailable))
+        {
+            BaseAddress = new Uri(OsrmRoadRouteClient.DefaultBaseUrl)
+        };
+        var client = new OsrmRoadRouteClient(httpClient, NullLogger<OsrmRoadRouteClient>.Instance);
+        var res = await client.TryGetDrivingRouteAsync([
+            ColdChainDispatchPlanner.DefaultCanThoDepot.ToCoordinate(),
+            new GeoCoordinate(9.9675, 105.9206)
+        ]);
+        Assert.Null(res);
+    }
+
+    private static ColdChainLotCandidate MakeCandidate(string name, decimal weightKg, decimal tempC, string geo) =>
+        new(
+            SessionId: Guid.NewGuid(),
+            LotId: Guid.NewGuid(),
+            CropName: name,
+            EstimatedWeightKg: weightKg,
+            RequiredColdTempCelsius: tempC,
+            HarvestLocationGeo: geo,
+            Origin: "ĐBSCL",
+            FarmerName: "Nhà vườn mẫu",
+            FarmerPhone: "0901000001",
+            CurrentHighestBid: 20_000_000m,
+            IsFarmerConfirmedHandover: false,
+            SessionStatus: "Completed",
+            EndTimeUtc: DateTime.UtcNow.AddMinutes(-10));
+
+    private sealed class FakeRoadRouteClient(Func<IReadOnlyList<GeoCoordinate>, Task<RoadRouteResult?>> handler) : IRoadRouteClient
+    {
+        public Task<RoadRouteResult?> TryGetDrivingRouteAsync(
+            IReadOnlyList<GeoCoordinate> orderedWaypoints,
+            CancellationToken cancellationToken = default) => handler(orderedWaypoints);
+    }
+
+    private sealed class FakeStatusHttpHandler(HttpStatusCode statusCode) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(statusCode));
     }
 }

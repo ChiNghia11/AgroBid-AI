@@ -293,7 +293,114 @@ export interface LogisticsDispatchItem {
   confirmedAtUtc: string | null;
   settledAtUtc: string | null;
   settlementScenario: string | null;
+  dispatchId: string | null;
+  dispatchStatus: string | null;
+  vehiclePlateNumber: string | null;
+  isAssignedToMe: boolean;
+  isAssignedToOther: boolean;
   origin: string;
+}
+
+export interface ColdChainDepotInfo {
+  name: string;
+  lat: number;
+  lng: number;
+}
+
+export interface PlannedRouteStop {
+  stopOrder: number;
+  sessionId: string;
+  lotId: string;
+  cropName: string;
+  origin: string;
+  farmerName: string;
+  farmerPhone: string;
+  estimatedWeightKg: number;
+  requiredColdTempCelsius: number;
+  lat: number;
+  lng: number;
+  legDistanceKm: number;
+  isFarmerConfirmedHandover: boolean;
+}
+
+export interface ColdChainClusterSuggestion {
+  clusterIndex: number;
+  isConsolidated: boolean;
+  lotCount: number;
+  totalWeightKg: number;
+  minRequiredTempCelsius: number;
+  maxRequiredTempCelsius: number;
+  targetTempCelsius: number;
+  tempSpreadCelsius: number;
+  estimatedHaversineKm: number;
+  routeSource: string;
+  googleMapsUrl: string;
+  stops: PlannedRouteStop[];
+}
+
+export interface ColdChainSuggestionPlan {
+  depot: ColdChainDepotInfo;
+  maxWeightKg: number;
+  maxTemperatureSpreadCelsius: number;
+  routeSource: string;
+  totalEligibleLots: number;
+  suggestions: ColdChainClusterSuggestion[];
+  oversizedLots: Array<{
+    lotId: string;
+    sessionId: string;
+    cropName: string;
+    estimatedWeightKg: number;
+    requiredColdTempCelsius: number;
+    origin: string;
+  }>;
+}
+
+export interface ColdChainTemperatureLogEntry {
+  tempCelsius: number;
+  recordedAtUtc: string;
+  isAlert: boolean;
+  note: string | null;
+}
+
+export interface ColdChainTripStop extends PlannedRouteStop {
+  currentHighestBid: number;
+  sessionStatus: string;
+  settledAtUtc: string | null;
+  settlementScenario: string | null;
+  isSettled: boolean;
+}
+
+export interface ColdChainTripItem {
+  id: string;
+  logisticsProviderId: string;
+  vehiclePlateNumber: string;
+  targetTempCelsius: number;
+  currentMeasuredTemp: number;
+  dispatchStatus: "Scheduled" | "InTransit" | "Completed" | string;
+  createdAtUtc: string;
+  routeSource: "OSRM" | "HaversineFallback" | string;
+  fallbackReason: string | null;
+  depot: ColdChainDepotInfo;
+  totalDistanceKm: number;
+  haversineDistanceKm: number;
+  estimatedDurationMinutes: number | null;
+  maxCapacityKg: number;
+  totalWeightKg: number;
+  minRequiredTempCelsius: number;
+  maxRequiredTempCelsius: number;
+  tempSpreadCelsius: number;
+  googleMapsUrl: string;
+  tempAlert: boolean;
+  tempAlertMessage: string | null;
+  lastTempRecordedAtUtc: string | null;
+  tempLogs: ColdChainTemperatureLogEntry[];
+  totalLotCount: number;
+  settledLotCount: number;
+  readyQrLotCount: number;
+  canCancel: boolean;
+  canStartTransit: boolean;
+  stops: ColdChainTripStop[];
+  optimizedRouteGeoJson: string | null;
 }
 
 export interface SystemStatusReport {
@@ -472,6 +579,53 @@ export const agrobidApi = {
   // Logistics APIs
   getLogisticsDispatch: () =>
     apiFetch<LogisticsDispatchItem[]>("/api/v1/sessions/logistics-dispatch"),
+  getColdChainSuggestions: (maxWeightKg = 5000) =>
+    apiFetch<ColdChainSuggestionPlan>(
+      `/api/v1/sessions/logistics-dispatch/suggestions?maxWeightKg=${encodeURIComponent(String(maxWeightKg))}`
+    ),
+  getColdChainTrips: () =>
+    apiFetch<ColdChainTripItem[]>("/api/v1/sessions/logistics-dispatch/trips"),
+  createColdChainTrip: (payload: {
+    lotIds: string[];
+    vehiclePlateNumber: string;
+    maxWeightKg?: number;
+    initialTempCelsius?: number | null;
+  }) =>
+    apiFetch<ColdChainTripItem>("/api/v1/sessions/logistics-dispatch/trips", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  updateColdChainTripStatus: (tripId: string, status: "InTransit") =>
+    apiFetch<ColdChainTripItem>(
+      `/api/v1/sessions/logistics-dispatch/trips/${tripId}/status`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      }
+    ),
+  recordColdChainTemperature: (
+    tripId: string,
+    payload: { temperatureCelsius: number; note?: string }
+  ) =>
+    apiFetch<{
+      evaluation: {
+        recordedTempCelsius: number;
+        targetTempCelsius: number;
+        isAlert: boolean;
+        maxDeviationFromLotCelsius: number;
+        offendingLotTempCelsius: number | null;
+        warningMessage: string | null;
+      };
+      trip: ColdChainTripItem;
+    }>(`/api/v1/sessions/logistics-dispatch/trips/${tripId}/temperature`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  deleteColdChainTrip: (tripId: string) =>
+    apiFetch<{ tripId: string; releasedLotCount: number; message: string }>(
+      `/api/v1/sessions/logistics-dispatch/trips/${tripId}`,
+      { method: "DELETE" }
+    ),
   settleQrHandover: (
     sessionId: string,
     payload: {
@@ -486,6 +640,8 @@ export const agrobidApi = {
       finalPrice: number;
       depositProcessed: number;
       summaryMessage: string;
+      dispatchId?: string | null;
+      dispatchStatus?: string | null;
     }>(`/api/v1/sessions/${sessionId}/settle-qr`, {
       method: "POST",
       body: JSON.stringify({ ...payload, isFarmerConfirmed: true }),

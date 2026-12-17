@@ -9,6 +9,10 @@ Dọn sạch dữ liệu kiểm thử rác trong SQL Server (AgroBidDb), giữ n
       3. Bưởi da xanh      (Chợ Lách, Bến Tre    - 10.2564,106.1322)
   - 1 lô nông sản thứ 4 ở trạng thái PendingAdminReview để Dashboard Admin có sẵn dữ liệu hậu kiểm:
       4. Cam sành Trà Ôn   (Trà Ôn, Vĩnh Long    - 9.9675,105.9206)
+  - 3 lô nông sản đã chốt phiên (Completed, có đặt giá & khóa cọc 10% thật, chưa ghép chuyến) để demo ghép tuyến xe lạnh:
+      5. Cam sành Trà Ôn   (Trà Ôn, Vĩnh Long    - 9.9675,105.9206, 11.5°C)
+      6. Xoài cát Hòa Lộc  (Cao Lãnh, Đồng Tháp  - 10.4578,105.6325, 12.5°C)
+      7. Bưởi da xanh      (Chợ Lách, Bến Tre    - 10.2564,106.1322, 14.0°C)
 """
 
 from __future__ import annotations
@@ -56,7 +60,7 @@ LIVE_DEMO_LOTS = [
         "expected_geo": "10.4055,106.1189",
     },
     {
-        "file": "xoai.jpg",
+        "file": "xoaiA.jpg",
         "weight_kg": 800,
         "origin": "Cao Lãnh, Đồng Tháp",
         "cold_temp": 12.5,
@@ -78,6 +82,36 @@ PENDING_DEMO_LOT = {
     "cold_temp": 11.5,
     "expected_geo": "9.9675,105.9206",
 }
+
+COMPLETED_DISPATCH_DEMO_LOTS = [
+    {
+        "file": "cam.jpg",
+        "weight_kg": 1000,
+        "origin": "Trà Ôn, Vĩnh Long",
+        "cold_temp": 11.5,
+        "expected_geo": "9.9675,105.9206",
+        "buyer_phone": "0902000001",
+        "confirm_handover": True,
+    },
+    {
+        "file": "xoaiA.jpg",
+        "weight_kg": 800,
+        "origin": "Cao Lãnh, Đồng Tháp",
+        "cold_temp": 12.5,
+        "expected_geo": "10.4578,105.6325",
+        "buyer_phone": "0902000002",
+        "confirm_handover": False,
+    },
+    {
+        "file": "buoi.jpg",
+        "weight_kg": 1200,
+        "origin": "Chợ Lách, Bến Tre",
+        "cold_temp": 14.0,
+        "expected_geo": "10.2564,106.1322",
+        "buyer_phone": "0902000001",
+        "confirm_handover": False,
+    },
+]
 
 
 def api_request(
@@ -222,7 +256,7 @@ WHERE PhoneNumber NOT IN ('0917776313','0901000001','0902000001','0902000002','0
 IF OBJECT_ID('dbo.CropReferencePrices','U') IS NOT NULL
 BEGIN
     UPDATE dbo.CropReferencePrices SET ImageUrl = './images/saurieng.jpg' WHERE CropCode = 'SAU_RIENG_RI6';
-    UPDATE dbo.CropReferencePrices SET ImageUrl = './images/xoai.jpg' WHERE CropCode = 'XOAI_HOA_LOC';
+    UPDATE dbo.CropReferencePrices SET ImageUrl = './images/xoaiA.jpg' WHERE CropCode = 'XOAI_HOA_LOC';
     UPDATE dbo.CropReferencePrices SET ImageUrl = './images/buoi.jpg' WHERE CropCode = 'BUOI_DA_XANH';
     UPDATE dbo.CropReferencePrices SET ImageUrl = './images/duahau.jpg' WHERE CropCode = 'DUA_HAU_KHONG_HAT';
     UPDATE dbo.CropReferencePrices
@@ -394,13 +428,17 @@ def inspect_and_create_lot(farmer_token: str, spec: dict) -> tuple[str, dict]:
     return crt_body["lotId"], crt_body
 
 
-def seed_demo_lots_and_sessions(farmer_token: str, admin_token: str) -> None:
-    print("[4/5] Khởi tạo 3 phiên mẫu sống 72 giờ (Python AI thật -> Ticket -> Admin duyệt) + 1 lô chờ duyệt...")
+def seed_demo_lots_and_sessions(tokens: dict[str, str]) -> None:
+    farmer_token = tokens["0901000001"]
+    admin_token = tokens["0917776313"]
+    print("[4/5] Khởi tạo 3 phiên mẫu sống 72 giờ + 1 lô chờ duyệt + 3 lô Completed chờ ghép chuyến xe lạnh...")
     live_session_ids: list[str] = []
     live_lot_ids: list[str] = []
 
-    for spec in LIVE_DEMO_LOTS:
-        lot_id, created = inspect_and_create_lot(farmer_token, spec)
+    def ensure_session_approved(lot_id: str, created: dict) -> str:
+        existing_sid = created.get("sessionId")
+        if existing_sid:
+            return existing_sid
         st_app, app_body = api_request(
             "POST",
             f"{API_BASE}/api/v1/sessions/approve-review/{lot_id}",
@@ -409,8 +447,11 @@ def seed_demo_lots_and_sessions(farmer_token: str, admin_token: str) -> None:
         )
         if st_app != 200 or not isinstance(app_body, dict) or not app_body.get("sessionId"):
             raise RuntimeError(f"Admin duyệt lô {lot_id} thất bại: HTTP {st_app} {app_body}")
+        return app_body["sessionId"]
 
-        session_id = app_body["sessionId"]
+    for spec in LIVE_DEMO_LOTS:
+        lot_id, created = inspect_and_create_lot(farmer_token, spec)
+        session_id = ensure_session_approved(lot_id, created)
         live_lot_ids.append(lot_id)
         live_session_ids.append(session_id)
         print(
@@ -441,6 +482,75 @@ WHERE Id IN ({sess_in});
         f"| {PENDING_DEMO_LOT['origin']} | Lot={pending_lot_id[:8]}"
     )
 
+    # 3 lô Completed chưa ghép chuyến (đặt giá thật qua API để khóa cọc 10% hợp lệ trong EscrowWallets)
+    for idx, spec in enumerate(COMPLETED_DISPATCH_DEMO_LOTS, start=1):
+        lot_id, created = inspect_and_create_lot(farmer_token, spec)
+        session_id = ensure_session_approved(lot_id, created)
+
+        st_det, det_body = api_request("GET", f"{API_BASE}/api/v1/sessions/{session_id}", timeout=30)
+        if st_det != 200 or not isinstance(det_body, dict):
+            raise RuntimeError(f"Không đọc được chi tiết phiên {session_id}: HTTP {st_det} {det_body}")
+
+        floor_price = float(det_body.get("floorPrice") or 0)
+        min_step = float(det_body.get("minStepPrice") or 200000)
+        if floor_price <= 0:
+            raise RuntimeError(f"Giá sàn phiên {session_id} không hợp lệ: {det_body}")
+
+        buyer_token = tokens[spec["buyer_phone"]]
+        st_bid, bid_body = api_request(
+            "POST",
+            f"{API_BASE}/api/v1/sessions/{session_id}/bids",
+            {"bidAmount": floor_price},
+            token=buyer_token,
+            timeout=30,
+        )
+        if st_bid != 200:
+            st_bid, bid_body = api_request(
+                "POST",
+                f"{API_BASE}/api/v1/sessions/{session_id}/bids",
+                {"bidAmount": floor_price + min_step},
+                token=buyer_token,
+                timeout=30,
+            )
+        if st_bid != 200:
+            raise RuntimeError(f"Đặt giá mẫu cho phiên {session_id} thất bại: HTTP {st_bid} {bid_body}")
+
+        minutes_ago = 10 + idx * 5
+        close_sql = f"""
+SET NOCOUNT ON;
+UPDATE dbo.AuctionLots
+SET RequiredColdTempCelsius = {spec['cold_temp']},
+    HarvestLocationGeo = '{spec['expected_geo']}',
+    DispatchId = NULL,
+    HarvestedAtUtc = DATEADD(HOUR, -3, SYSUTCDATETIME()),
+    MaxShelfLifeHours = 72,
+    SafeExpirationUtc = DATEADD(HOUR, 69, SYSUTCDATETIME())
+WHERE Id = '{lot_id}';
+
+UPDATE dbo.AuctionSessions
+SET StartTimeUtc = DATEADD(MINUTE, -{minutes_ago + 45}, SYSUTCDATETIME()),
+    EndTimeUtc = DATEADD(MINUTE, -{minutes_ago}, SYSUTCDATETIME()),
+    Status = 'Completed'
+WHERE Id = '{session_id}';
+"""
+        run_sql(close_sql)
+
+        qr_note = ""
+        if spec.get("confirm_handover"):
+            st_qr, qr_body = api_request(
+                "POST",
+                f"{API_BASE}/api/v1/sessions/{session_id}/farmer-confirm-handover",
+                token=farmer_token,
+                timeout=30,
+            )
+            if st_qr == 200 and isinstance(qr_body, dict) and qr_body.get("qrCode"):
+                qr_note = f" | QR={qr_body['qrCode']}"
+
+        print(
+            f"  -> [COMPLETED DEMO] {created.get('cropName')} | {spec['weight_kg']} kg | {spec['cold_temp']}°C "
+            f"| {spec['origin']} | Buyer={spec['buyer_phone']} | Session={session_id[:8]}{qr_note}"
+        )
+
 
 def verify_clean_state() -> None:
     print("[5/5] Xác nhận trạng thái cuối cùng của cơ sở dữ liệu AgroBidDb...")
@@ -456,7 +566,7 @@ LEFT JOIN dbo.AuctionSessions s ON s.LotId = l.Id
 ORDER BY l.CreatedAtUtc ASC;
 """)
     print(summary)
-    print("\n[HOÀN TẤT] Dữ liệu mẫu bảo vệ đã sạch sẽ 100% (3 phiên live 72h + 1 lô Cam sành chờ Admin duyệt + 5 tài khoản chuẩn).")
+    print("\n[HOÀN TẤT] Dữ liệu mẫu bảo vệ đã sạch sẽ 100% (3 phiên live 72h + 1 lô Cam sành chờ Admin duyệt + 3 lô Completed chờ ghép chuyến + 5 tài khoản chuẩn).")
 
 
 def main() -> None:
@@ -465,7 +575,7 @@ def main() -> None:
     check_services_ready()
     clean_junk_data_preserve_core()
     tokens = ensure_standard_accounts_and_wallets()
-    seed_demo_lots_and_sessions(tokens["0901000001"], tokens["0917776313"])
+    seed_demo_lots_and_sessions(tokens)
     verify_clean_state()
 
 

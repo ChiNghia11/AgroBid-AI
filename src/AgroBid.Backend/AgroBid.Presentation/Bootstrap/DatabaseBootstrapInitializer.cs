@@ -75,6 +75,24 @@ public static class DatabaseBootstrapInitializer
                     ALTER TABLE dbo.WalletTransactions ADD ExternalReferenceCode NVARCHAR(100) NULL;
             END
 
+            IF OBJECT_ID('dbo.ColdChainDispatches', 'U') IS NULL
+            BEGIN
+                CREATE TABLE dbo.ColdChainDispatches (
+                    Id UNIQUEIDENTIFIER NOT NULL CONSTRAINT PK_ColdChainDispatches PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+                    LogisticsProviderId UNIQUEIDENTIFIER NOT NULL,
+                    VehiclePlateNumber VARCHAR(20) NOT NULL,
+                    TargetTempCelsius DECIMAL(5, 2) NOT NULL,
+                    CurrentMeasuredTemp DECIMAL(5, 2) NOT NULL,
+                    OptimizedRouteGeoJson NVARCHAR(MAX) NULL,
+                    DispatchStatus VARCHAR(30) NOT NULL DEFAULT 'Scheduled',
+                    CreatedAtUtc DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(),
+                    CONSTRAINT FK_ColdChainDispatches_Users FOREIGN KEY (LogisticsProviderId) REFERENCES dbo.Users(Id)
+                );
+            END
+
+            IF COL_LENGTH('dbo.AuctionLots', 'DispatchId') IS NULL
+                ALTER TABLE dbo.AuctionLots ADD DispatchId UNIQUEIDENTIFIER NULL;
+
             IF OBJECT_ID('dbo.AiInspectionTickets', 'U') IS NULL
             BEGIN
                 CREATE TABLE dbo.AiInspectionTickets (
@@ -190,6 +208,8 @@ public static class DatabaseBootstrapInitializer
             DELETE FROM dbo.AuctionSessions;
             DELETE FROM dbo.AiQualityPassports;
             DELETE FROM dbo.AuctionLots;
+            IF OBJECT_ID('dbo.ColdChainDispatches', 'U') IS NOT NULL
+                DELETE FROM dbo.ColdChainDispatches;
             DELETE FROM dbo.EscrowWallets;
             DELETE FROM dbo.Users;
 

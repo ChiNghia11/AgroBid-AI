@@ -220,7 +220,11 @@ public record LogisticsDispatchRowDto(
     bool IsFarmerConfirmedHandover,
     DateTime? ConfirmedAtUtc,
     DateTime? SettledAtUtc,
-    string? SettlementScenario);
+    string? SettlementScenario,
+    Guid? DispatchId,
+    string? DispatchStatus,
+    string? VehiclePlateNumber,
+    Guid? DispatchOwnerId);
 
 public record LotCustomMetadataDto(
     Guid LotId,

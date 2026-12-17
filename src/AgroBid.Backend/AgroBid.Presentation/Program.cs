@@ -45,6 +45,16 @@ builder.Services.AddHttpClient("AiPythonService", client =>
     client.Timeout = TimeSpan.FromSeconds(20);
 });
 
+var osrmBaseUrl = Environment.GetEnvironmentVariable("AGROBID_OSRM_BASE_URL")
+    ?? builder.Configuration["Osrm:BaseUrl"]
+    ?? OsrmRoadRouteClient.DefaultBaseUrl;
+builder.Services.AddHttpClient<IRoadRouteClient, OsrmRoadRouteClient>(client =>
+{
+    client.BaseAddress = new Uri(osrmBaseUrl.EndsWith('/') ? osrmBaseUrl : osrmBaseUrl + "/");
+    client.Timeout = OsrmRoadRouteClient.HardTimeout;
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("AgroBidAI/1.0 (+https://agrobid.id.vn)");
+});
+
 // JWT Authentication & Role-Based Authorization (tương thích cả REST Bearer Header & SignalR ?access_token=...)
 var jwtAuthService = new JwtAuthService(builder.Configuration);
 builder.Services.AddSingleton(jwtAuthService);
@@ -117,6 +127,7 @@ builder.Services.AddScoped<IHandoverSettlementRule, StandardAcceptanceRule>();
 builder.Services.AddScoped<IHandoverSettlementRule, BuyerDefaultForfeitRule>();
 builder.Services.AddScoped<IHandoverSettlementRule, FarmerQualityBreachRule>();
 builder.Services.AddScoped<HandoverOrchestrationService>();
+builder.Services.AddScoped<ColdChainDispatchPlanner>();
 
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
