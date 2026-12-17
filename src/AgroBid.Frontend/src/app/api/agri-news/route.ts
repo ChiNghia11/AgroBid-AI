@@ -326,7 +326,7 @@ export async function GET(request: NextRequest) {
         sources: cachedPayload.sources,
         cached: true,
       },
-      { headers: { "Cache-Control": "public, max-age=300" } }
+      { headers: { "Cache-Control": cachedPayload.live ? "public, max-age=300" : "no-store" } }
     );
   }
 
@@ -360,11 +360,9 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const orderedSources = [
-    "Báo Nông nghiệp & Môi trường",
-    "Báo Dân Việt",
-    "VnExpress Kinh doanh",
-  ].filter((src) => (bySource.get(src)?.length ?? 0) > 0);
+  const orderedSources = Array.from(new Set(RSS_FEEDS.map((f) => f.source))).filter(
+    (src) => (bySource.get(src)?.length ?? 0) > 0
+  );
 
   const items: AgriNewsItem[] = [];
   let round = 0;
@@ -404,6 +402,6 @@ export async function GET(request: NextRequest) {
       sources,
       cached: false,
     },
-    { headers: { "Cache-Control": "public, max-age=300" } }
+    { headers: { "Cache-Control": live ? "public, max-age=300" : "no-store" } }
   );
 }
